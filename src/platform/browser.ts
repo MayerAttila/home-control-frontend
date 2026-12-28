@@ -2,7 +2,7 @@ import { browserNative, unavailable, type Adapter } from "../api/contracts";
 import { failure, http, jelly, uncertain } from "../api/http";
 import type { Place, Conditions } from "../services/desktop";
 import type { Reply } from "../features/media/library";
-import type { Status } from "../features/server/Server";
+import { api } from "../api/generated";
 import type { Reply as JobReply } from "../features/releases/api";
 import { uploads } from "./uploads";
 const paths = {
@@ -61,20 +61,19 @@ export const browser: Adapter = {
           : 16000,
     ),
   async monitor() {
-    const s = await http<
-      Omit<Status, "services"> & {
-        version: number;
-        services: Record<string, boolean>;
-      }
-    >("monitor/status");
+    const s = await api.status();
     if (
       s.version !== 1 ||
+      s.total === null ||
+      s.free === null ||
       ![s.cpu, s.memory, s.total, s.free, s.uptime].every(Number.isFinite)
     )
       throw Error("Hibás állapotadat.");
     return {
       server: {
         ...s,
+        total: s.total,
+        free: s.free,
         remote: /^https:\/\/[a-z0-9.-]+\.ts\.net$/i.test(s.remote)
           ? s.remote
           : "",
@@ -165,8 +164,7 @@ export const browser: Adapter = {
   async transfers(action, input) {
     const p = input as
       { folder?: string; bytes?: ArrayBuffer; hash?: string } | undefined;
-    if (action === "list" || action === "connect")
-      return http("media/transfers");
+    if (action === "list" || action === "connect") return api.transfers();
     if (action === "add") {
       if (
         !p?.folder ||

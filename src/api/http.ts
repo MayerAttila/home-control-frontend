@@ -33,6 +33,15 @@ export async function http<T>(
     window.dispatchEvent(new Event("session-expired"));
     throw Error(path === "session" ? "" : "Bejelentkezés szükséges.");
   }
+  const id = response.headers.get("x-request-id");
+  if (!response.ok && id && /^[a-f0-9]{24}$/.test(id))
+    console.warn(
+      JSON.stringify({
+        service: "web",
+        status: response.status,
+        request_id: id,
+      }),
+    );
   const data = await response.json();
   if (!response.ok)
     throw Error(data?.error?.message || "A szerver elutasította a kérést.");

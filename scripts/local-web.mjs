@@ -130,6 +130,7 @@ export function gateway({ base = "http://127.0.0.1:8780" }) {
         signal: controller.signal,
       });
       for (const name of [
+        "x-request-id",
         "content-type",
         "content-length",
         "content-range",

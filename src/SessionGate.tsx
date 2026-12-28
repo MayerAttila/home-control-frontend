@@ -14,15 +14,11 @@ import {
   FiMonitor,
   FiShield,
 } from "react-icons/fi";
-import { http, setCsrf, failure } from "./api/http";
+import { api } from "./api/generated";
+import { setCsrf, failure } from "./api/http";
 import { button, input } from "./features/media/library";
 import { preview, capabilities } from "./platform";
-type Session = {
-  id: string;
-  csrf: string;
-  expires: number;
-  devices: { id: string; name: string; expires: number }[];
-};
+type Session = Awaited<ReturnType<typeof api.current>>;
 const Context = createContext<{
   session: Session;
   refresh: () => Promise<void>;
@@ -39,7 +35,7 @@ export function SessionButton() {
     set(true);
     warn("");
     try {
-      await http("session/revoke", { id });
+      await api.revoke({ id });
       if (id === session.id) {
         location.reload();
         return;
@@ -140,9 +136,9 @@ function Login({
           set(true);
           warn("");
           try {
-            await http("session/login", {
-              code: data.get("code"),
-              name: data.get("name"),
+            await api.login({
+              code: String(data.get("code")),
+              name: String(data.get("name")),
             });
             await refresh();
           } catch (err) {
@@ -208,7 +204,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
     [error, warn] = useState("");
   const web = !preview && !capabilities.desktop;
   async function refresh() {
-    const s = await http<Session>("session");
+    const s = await api.current();
     if (!s.id || !s.csrf) throw Error("A webes hozzáférés nincs beállítva.");
     setCsrf(s.csrf);
     show(s);
