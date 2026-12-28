@@ -1,3 +1,5 @@
+import { MobileNav } from "./MobileNav";
+import { SessionButton } from "./SessionGate";
 import { preview, capabilities } from "./platform";
 import { ServerState } from "./ServerState";
 import { Releases } from "./features/calendar/Releases";
@@ -67,11 +69,15 @@ export default function App() {
   return (
     <ServerState key={profileRevision}>
       <PlaybackProvider device={remote.selected}>
-        <main className="mx-auto max-w-[1320px] text-[15px] md:flex [&_button:enabled]:cursor-pointer [&_button:disabled]:opacity-50 [&_button]:transition-colors">
+        <main
+          data-web={!capabilities.desktop || undefined}
+          className="mx-auto max-w-[1320px] text-[15px] md:flex [&_button:enabled]:cursor-pointer [&_button:disabled]:opacity-50 [&_button]:transition-colors"
+        >
           <aside className="border-white/10 bg-[#101825] p-4 md:sticky md:overflow-y-auto md:top-0 md:flex md:h-screen md:w-52 md:shrink-0 md:flex-col md:border-r md:py-7">
             <header className="flex items-center gap-2 font-semibold md:mb-8">
               <FiHome className="size-9 rounded-xl bg-teal-300 p-2 text-slate-950" />{" "}
               Home Control
+              <SessionButton />
               {capabilities.desktop && (
                 <button
                   className="ml-auto md:hidden"
@@ -85,7 +91,15 @@ export default function App() {
                 </button>
               )}
             </header>
-            <nav className="mt-3 grid grid-cols-4 sm:grid-cols-8 gap-1 md:grid-cols-1 md:gap-2">
+            {!capabilities.desktop && (
+              <MobileNav pages={pages} tab={tab} open={open} />
+            )}
+            <nav
+              className={
+                (capabilities.desktop ? "grid" : "hidden md:grid") +
+                " mt-3 grid-cols-4 sm:grid-cols-8 gap-1 md:grid-cols-1 md:gap-2"
+              }
+            >
               {pages.map(([label, Icon], i) => (
                 <button
                   key={i}
@@ -123,8 +137,7 @@ export default function App() {
                 role="status"
                 className="mb-4 rounded-xl bg-teal-300/10 px-4 py-3 text-sm text-teal-200"
               >
-                Böngészős előnézet · Tesztadatok · A műveletek csak a demóra
-                hatnak.
+                Böngészős előnézet · Tesztadatok
               </p>
             )}
             <div className="contents">

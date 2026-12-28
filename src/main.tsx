@@ -1,3 +1,5 @@
+import { WebStatus } from "./WebStatus";
+import { SessionGate } from "./SessionGate";
 import { createRoot } from "react-dom/client";
 import { Component, type ReactNode } from "react";
 import App from "./App";
@@ -25,6 +27,9 @@ class AppBoundary extends Component<{ children: ReactNode }> {
 }
 createRoot(document.getElementById("root")!).render(
   <AppBoundary>
-    <App />
+    <WebStatus />
+    <SessionGate>
+      <App />
+    </SessionGate>
   </AppBoundary>,
 );

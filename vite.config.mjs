@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 let thisServer;
 export default defineConfig(({ mode, command }) => ({
+  publicDir: mode === "desktop" ? false : "public",
   plugins: [
     tailwindcss(),
     {
@@ -22,6 +23,13 @@ export default defineConfig(({ mode, command }) => ({
             "connect-src 'none'",
             `connect-src 'self' ws://127.0.0.1:${thisServer.httpServer.address().port}`,
           );
+        if (mode !== "desktop")
+          html = html
+            .replace("initial-scale=1", "initial-scale=1, viewport-fit=cover")
+            .replace(
+              "<title>",
+              '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#101825"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" href="/icon.svg"><title>',
+            );
         return html;
       },
     },

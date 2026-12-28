@@ -18,15 +18,21 @@ function listen(server) {
   );
 }
 const mock = createServer(async (req, res) => {
-  if (
-    req.headers.authorization !== "Bearer " + token ||
-    req.headers["x-hc-client"] !== clientId
-  )
+  if (req.headers.authorization || req.headers["x-hc-client"])
     errors.push("Invalid session");
   const send = (data) =>
     res
       .writeHead(200, { "content-type": "application/json" })
       .end(JSON.stringify(data));
+  if (req.url === "/api/v1/session")
+    return send({
+      id: clientId,
+      csrf: "test",
+      devices: [],
+      expires: Math.floor(Date.now() / 1000) + 3600,
+    });
+  if (req.method === "POST" && req.headers["x-hc-csrf"] !== "test")
+    errors.push("Missing CSRF");
   const parts = [];
   for await (const part of req) parts.push(part);
   if (req.url.endsWith("/uploads/movies")) {
@@ -117,7 +123,7 @@ const mock = createServer(async (req, res) => {
   return send({ items: [], resume: [], jobs: [] });
 });
 const base = await listen(mock);
-const server = gateway({ token, clientId, base }),
+const server = gateway({ base }),
   origin = await listen(server);
 let browser;
 try {
@@ -177,13 +183,11 @@ try {
   assert.deepEqual(range, [206, "bytes 2-4/10", "abc"]);
   await button("Letöltések").click();
   await button("Új letöltés").click();
-  await page
-    .locator("input[name=torrent]")
-    .setInputFiles({
-      name: "fixture.torrent",
-      mimeType: "application/x-bittorrent",
-      buffer: Buffer.from("d4:test4:datae"),
-    });
+  await page.locator("input[name=torrent]").setInputFiles({
+    name: "fixture.torrent",
+    mimeType: "application/x-bittorrent",
+    buffer: Buffer.from("d4:test4:datae"),
+  });
   await button("Küldés a Jetsonra").click();
   await page
     .getByText(/Nincs visszaigazolás/)

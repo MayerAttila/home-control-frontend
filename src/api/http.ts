@@ -1,3 +1,7 @@
+let csrf = "";
+export function setCsrf(value: string) {
+  csrf = value;
+}
 export async function http<T>(
   path: string,
   input?: object,
@@ -14,6 +18,7 @@ export async function http<T>(
     signal: AbortSignal.timeout(timeout),
     headers: {
       "X-Home-Control": "web",
+      ...(input !== undefined && csrf ? { "X-HC-CSRF": csrf } : {}),
       ...(input === undefined
         ? {}
         : {
@@ -24,7 +29,10 @@ export async function http<T>(
     },
     body: binary ? input : JSON.stringify(input),
   });
-  if (response.status === 401) throw Error("Bejelentkezés szükséges.");
+  if (response.status === 401 && path !== "session/login") {
+    window.dispatchEvent(new Event("session-expired"));
+    throw Error(path === "session" ? "" : "Bejelentkezés szükséges.");
+  }
   const data = await response.json();
   if (!response.ok)
     throw Error(data?.error?.message || "A szerver elutasította a kérést.");

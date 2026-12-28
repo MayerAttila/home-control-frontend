@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5174 --mode demo",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && node scripts/build-sw.mjs dist",
     "build:desktop": "tsc && vite build --mode desktop --base=./",
     "test": "node --test tests/*.test.mjs",
-    "build:demo": "tsc && vite build --mode demo",
+    "build:demo": "tsc && vite build --mode demo && node scripts/build-sw.mjs dist-demo",
     "test:web": "npm run build:demo && node tests/browser.mjs",
     "web:local": "npm run build && node scripts/local-web.mjs",
     "test:http": "npm run build && node tests/live.mjs"

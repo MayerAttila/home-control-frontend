@@ -247,7 +247,7 @@ export function RemotePanel({
                       : "Ismeretlen"}
             </button>
           </div>
-          <div className="mx-auto grid size-48 grid-cols-3 grid-rows-3 overflow-hidden rounded-full border border-slate-600 bg-slate-800 shadow-lg">
+          <div className="direction-pad mx-auto grid size-48 grid-cols-3 grid-rows-3 overflow-hidden rounded-full border border-slate-600 bg-slate-800 shadow-lg">
             {directions.map(([action, label, Icon, pos]) => (
               <button
                 key={action}

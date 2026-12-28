@@ -1,7 +1,7 @@
 // Opt-in local development only. No listener on LAN or public interfaces.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { randomBytes } from "node:crypto";
+
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
@@ -10,8 +10,13 @@ const types = {
   js: "text/javascript",
   css: "text/css",
   svg: "image/svg+xml",
+  png: "image/png",
+  webmanifest: "application/manifest+json",
 };
 const routes = new Set([
+  "GET session",
+  "POST session/login",
+  "POST session/revoke",
   "GET monitor/status",
   "POST weather",
   "POST devices/tv",
@@ -27,17 +32,9 @@ const routes = new Set([
   "POST media/control",
   "GET media/targets",
 ]);
-export function gateway({
-  token,
-  base = "http://127.0.0.1:8780",
-  clientId = randomBytes(32).toString("hex"),
-}) {
-  if (
-    !/^[!-~]{32,256}$/.test(token || "") ||
-    !/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(base) ||
-    !/^[a-f0-9]{64}$/.test(clientId)
-  )
-    throw Error("Állítsd be a HC_API_TOKEN kulcsot és a helyi API-alagutat.");
+export function gateway({ base = "http://127.0.0.1:8780" }) {
+  if (!/^http:\/\/127[.]0[.]0[.]1:\d{1,5}$/.test(base))
+    throw Error("Ellenőrizd a helyi API-alagutat.");
   const server = createServer(async (req, res) => {
     const host = "127.0.0.1:" + server.address().port;
     res.setHeader("Cache-Control", "no-store");
@@ -60,7 +57,18 @@ export function gateway({
       if (!path.startsWith("/api/v1/")) {
         if (
           req.method !== "GET" ||
-          !(path === "/" || /^\/assets\/[\w.-]+\.(js|css|svg)$/.test(path))
+          !(
+            [
+              "/",
+              "/offline.html",
+              "/sw.js",
+              "/manifest.webmanifest",
+              "/icon.svg",
+              "/icon-180.png",
+              "/icon-192.png",
+              "/icon-512.png",
+            ].includes(path) || /^\/assets\/[\w.-]+\.(js|css|svg)$/.test(path)
+          )
         )
           return fail(404);
         const file = path === "/" ? "/index.html" : path;
@@ -80,8 +88,20 @@ export function gateway({
         return fail(403);
       if (!video && !routes.has(req.method + " " + route)) return fail(404);
       const headers = {
-        authorization: "Bearer " + token,
-        "x-hc-client": clientId,
+        "x-home-control": "web",
+        "sec-fetch-site": "same-origin",
+        ...(req.headers.origin ? { origin: req.headers.origin } : {}),
+        ...(req.headers["x-hc-csrf"]
+          ? { "x-hc-csrf": req.headers["x-hc-csrf"] }
+          : {}),
+        ...(req.headers.cookie
+          ? {
+              cookie: req.headers.cookie
+                .split("; ")
+                .filter((v) => v.startsWith("__Host-hc="))
+                .join("; "),
+            }
+          : {}),
         "accept-encoding": "identity",
       };
       if (video && req.headers.range) headers.range = req.headers.range;
@@ -116,6 +136,8 @@ export function gateway({
         "accept-ranges",
       ])
         if (r.headers.has(name)) res.setHeader(name, r.headers.get(name));
+      if (route.startsWith("session/") && r.headers.has("set-cookie"))
+        res.setHeader("set-cookie", r.headers.get("set-cookie"));
       res.writeHead(r.status);
       if (!r.body) return res.end();
       await pipeline(Readable.fromWeb(r.body), res);
@@ -127,7 +149,6 @@ export function gateway({
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const server = gateway({
-    token: process.env.HC_API_TOKEN,
     base: process.env.HC_API_URL,
   });
   server.listen(4180, "127.0.0.1", () =>

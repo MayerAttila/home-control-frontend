@@ -11,7 +11,7 @@ try {
     channel: process.env.CHROME_CHANNEL || "chrome",
   });
   const origin = "http://127.0.0.1:" + server.httpServer.address().port;
-  for (const width of [1280, 390]) {
+  for (const width of [1280, 320, 390, 430]) {
     const page = await browser.newPage({ viewport: { width, height: 840 } });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -47,6 +47,10 @@ try {
       "Naptár",
       "Áttekintés",
     ]) {
+      if (width < 768 && ["Letöltések", "Szerver", "Naptár"].includes(name))
+        await page
+          .getByRole("button", { name: "Továbbiak", exact: true })
+          .click({ timeout: 3000 });
       await page
         .getByRole("navigation")
         .getByRole("button", { name, exact: true })
@@ -55,7 +59,38 @@ try {
         assert.equal(await page.getByText("Megosztás és tükrözés").count(), 0);
       if (name === "Szerver")
         await page.getByText("CPU", { exact: true }).waitFor({ timeout: 3000 });
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > innerWidth
+          ? [...document.querySelectorAll("main *")]
+              .filter((x) => x.getBoundingClientRect().right > innerWidth)
+              .slice(0, 4)
+              .map((x) => x.className)
+          : [],
+      );
+      assert.deepEqual(
+        overflow,
+        [],
+        name + " " + width + " " + JSON.stringify(overflow),
+      );
     }
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, {
+      timeout: 5000,
+    });
+    const urls = await page.evaluate(async () =>
+      (await (await caches.open((await caches.keys())[0])).keys()).map(
+        (x) => new URL(x.url).pathname,
+      ),
+    );
+    assert.ok(
+      urls.includes("/offline.html") &&
+        urls.every((x) => /^\/(assets\/|offline\.|icon|manifest\.)/.test(x)),
+    );
+    await page.context().setOffline(true);
+    await page.reload();
+    await page
+      .locator("body")
+      .filter({ hasText: /offline|hálózat|kapcsolat/i })
+      .waitFor({ timeout: 3000 });
     assert.deepEqual(errors, []);
     await page.close();
     console.log("Web preview OK", width);

@@ -83,7 +83,7 @@ export function Details({
     <dialog
       ref={dialog}
       onCancel={close}
-      className="m-auto max-h-[88vh] w-[min(90vw,760px)] overflow-auto rounded-3xl border border-white/10 bg-[#151f2f] p-5 text-slate-100 backdrop:bg-black/70"
+      className="movie-sheet m-auto max-h-[88vh] w-[min(90vw,760px)] overflow-auto rounded-3xl border border-white/10 bg-[#151f2f] p-5 text-slate-100 backdrop:bg-black/70"
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">{film.title}</h2>

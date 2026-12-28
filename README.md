@@ -10,23 +10,22 @@ Node.js 24+ és npm szükséges. A repó gyökerében futtasd az `npm ci` paranc
 - `npm run build` – önálló webes build a dist könyvtárban.
 - `npm run build:desktop` – Electronhoz csomagolható build a dist-desktop könyvtárban.
 - `npm test` – mikrofonjelszint-teszt.
-- `npm run test:web` – Chrome-próba 1280 és 390 képpont szélességen. Helyben telepített Chrome szükséges, Edge esetén állítsd a CHROME_CHANNEL értékét msedge-re.
+- `npm run test:web` – Chrome-próba 320, 390, 430 és 1280 képpont szélességen. Helyben telepített Chrome szükséges, Edge esetén állítsd a CHROME_CHANNEL értékét msedge-re.
 
 ## Böngésző és API
 
 A demó szimulált tévét, időjárást, tárhelytől független mintakatalógust és memóriában tárolt kívánságlistát használ. A demó nem vezérel valódi eszközöket. Az npm run build:demo kimenete a dist-demo könyvtár.
 
-Az npm run build az azonos eredetről elérhető /api/v1 útvonalakat használó webes felületet állítja elő. A szerveroldali munkamenetek és a privát HTTPS-telepítés külön fázis. A helyi fejlesztői közvetítő kizárólag saját, megbízható gépen használható. Minden helyi folyamat, amely eléri és utánozza a böngésző kéréseit, a beállított API jogosultságaival rendelkezhet. Ne továbbítsd a portot másik gépre.
+Az npm run build az azonos eredetről elérhető /api/v1 útvonalakat használó webes felületet állítja elő. A helyi közvetítőt csak megbízható gépen használd. A portot ne továbbítsd. Az API folyamat környezetében állítsd be a `HC_WEB_ORIGIN=http://127.0.0.1:4180` értéket, majd indítsd újra az API-t.
 
 Működő API-val vagy a Jetsonra vezető helyi SSH-alagúttal PowerShell 7-ben a következőképpen indítható.
 
 ```powershell
 $env:HC_API_URL = "http://127.0.0.1:8780"
-$env:HC_API_TOKEN = Read-Host -MaskInput
 npm run web:local
 ```
 
-A http://127.0.0.1:4180 helyi kiszolgáló a hozzáférési kulcsot csak a szerveroldalon használja. Indulásonként új kliensazonosítót generál, ezért újraindítás után a Jellyfin-profil újbóli kapcsolása szükséges lehet. A demó és a valódi API külön buildet használ. Hálózati hiba esetén az élő kliens nem vált át szimulált vezérlésre.
+A http://127.0.0.1:4180 oldalon add meg az API gépén a `python sessions.py pair` paranccsal kiadott egyszeri kódot. A bejelentkezett eszközök a fejlécből kezelhetők. A telepíthető build csak statikus erőforrásokat és egy offline tájékoztatót tárol a Cache Storage-ban. Nincs offline parancssor. A demó külön build, az élő felület sosem vált át szimulációra.
 
 Az npm run test:http a teljes böngészős útvonalat ellenőrzi helyi tesztkiszolgálóval. A teszt több részletben feltölt egy fájlt, ellenőrzi a videó Range válaszát és a bizonytalan letöltésindítás utáni listafrissítést. Az import alatt hagyd nyitva a lapot. Az eredeti fájl a gépeden marad.
 
