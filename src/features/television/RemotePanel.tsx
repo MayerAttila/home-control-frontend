@@ -1,3 +1,4 @@
+import { api } from "../../platform";
 import { useEffect, useState, useRef } from "react";
 import {
   FiChevronUp,
@@ -18,7 +19,6 @@ import {
 } from "react-icons/fi";
 import { SiJellyfin, SiNetflix } from "react-icons/si";
 import {
-  desktop,
   type Device,
   type RemoteCommand,
   type Result,
@@ -92,7 +92,7 @@ export function RemotePanel({
     check(true);
     notify({});
     try {
-      const latest = await desktop.tv("status", device.ip, "");
+      const latest = await api.devices.tv("status", device.ip, "");
       const actual = powerState(latest);
       if (
         actual === "unknown" ||
@@ -125,7 +125,7 @@ export function RemotePanel({
       if (document.hidden || loading) return;
       loading = true;
       try {
-        const result = await desktop.tv({ kind: "catalog" }, device.ip, "");
+        const result = await api.devices.tv({ kind: "catalog" }, device.ip, "");
         if (valid) update(result);
       } catch {
         if (valid) update({ error: "Nem sikerült lekérni a tévé állapotát." });
@@ -148,7 +148,7 @@ export function RemotePanel({
     notify({});
     queue.current = queue.current.then(async () => {
       try {
-        const result = await desktop.tv(cmd, device.ip, "");
+        const result = await api.devices.tv(cmd, device.ip, "");
         if (seq === sequence.current) {
           notify(result);
           if (result.volume !== undefined)

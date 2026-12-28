@@ -72,7 +72,7 @@ export function Details({
       void request("episodes", { id: film.id }).then(set);
     return () => d.close();
   }, [film.id]);
-  async function open(action: string) {
+  async function open(action: "trailer" | "web") {
     const r = await request(action, {
       id: film.id,
       url: film.trailer,

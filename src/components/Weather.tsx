@@ -1,3 +1,4 @@
+import { api, platform, capabilities, preview } from "../platform";
 import { useEffect, useState } from "react";
 import {
   FiCloud,
@@ -15,7 +16,7 @@ import {
   FiWind,
   FiX,
 } from "react-icons/fi";
-import { desktop, type Place, type Conditions } from "../services/desktop";
+import { type Place, type Conditions } from "../services/desktop";
 
 function describe({ code, day }: Conditions) {
   if (code === 0) return [day ? FiSun : FiMoon, "Derült"] as const;
@@ -52,12 +53,16 @@ export function Weather({ visible }: { visible: boolean }) {
   const [place, select] = useState(saved);
   const [ipFallback] = useState(() =>
     localStorage.weatherIp === undefined
-      ? desktop.weatherIpDefault
+      ? platform.weatherIpDefault
       : localStorage.weatherIp === "yes",
   );
   const [automatic, auto] = useState(
     () =>
-      (!saved() && localStorage.weatherAuto !== "off") ||
+      (!saved() &&
+        (capabilities.desktop ||
+          preview ||
+          localStorage.weatherAuto === "on") &&
+        localStorage.weatherAuto !== "off") ||
       saved()?.name === "Jelenlegi hely",
   );
   const [locating, locatingNow] = useState(false);
@@ -68,7 +73,7 @@ export function Weather({ visible }: { visible: boolean }) {
       if (document.hidden) return;
       locatingNow(true);
       try {
-        const p = await desktop.weather("locate", ipFallback);
+        const p = await api.weather("locate", ipFallback);
         if (valid) {
           select(p);
           fail("");
@@ -110,7 +115,7 @@ export function Weather({ visible }: { visible: boolean }) {
       if (document.hidden || pending) return;
       pending = true;
       try {
-        const value = await desktop.weather("current", location);
+        const value = await api.weather("current", location);
         if (valid) {
           set(value);
           time(Date.now());
@@ -159,9 +164,9 @@ export function Weather({ visible }: { visible: boolean }) {
     list([]);
     try {
       if (query === undefined)
-        save(await desktop.weather("locate", ipFallback), true);
+        save(await api.weather("locate", ipFallback), true);
       else {
-        const results = await desktop.weather("search", query);
+        const results = await api.weather("search", query);
         list(results);
         if (!results.length) notify("Nincs találat. Próbálj másik települést.");
       }

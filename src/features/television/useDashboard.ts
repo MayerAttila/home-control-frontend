@@ -1,5 +1,6 @@
+import { api } from "../../platform";
 import { useEffect, useState } from "react";
-import { desktop, type Device, type Result } from "../../services/desktop";
+import { type Device, type Result } from "../../services/desktop";
 export type Pref = { name?: string; room?: string; favorite?: boolean };
 export function useDashboard(
   devices: Device[],
@@ -36,7 +37,7 @@ export function useDashboard(
       await Promise.all(
         addresses.map(async (ip) => {
           try {
-            const r = await desktop.tv(
+            const r = await api.devices.tv(
               ip === "server" ? "serverStatus" : "status",
               ip,
               "",

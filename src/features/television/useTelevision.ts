@@ -1,6 +1,6 @@
+import { api } from "../../platform";
 import { useState, useEffect } from "react";
 import {
-  desktop,
   type Device,
   type Result,
   type TvAction,
@@ -49,7 +49,7 @@ export function useTelevision({ visible }: { visible: boolean }) {
       setResult({});
     }
     try {
-      const reply = await desktop.tv("discover", "", "");
+      const reply = await api.devices.tv("discover", "", "");
       setFound(reply.devices || []);
     } catch {
       if (!quiet) setResult({ error: "Nem sikerült elindítani a keresést." });
@@ -73,7 +73,7 @@ export function useTelevision({ visible }: { visible: boolean }) {
     setBusy(action);
     setResult({});
     try {
-      const reply = await desktop.tv(action, device.ip, device.mac || "");
+      const reply = await api.devices.tv(action, device.ip, device.mac || "");
       setResult(reply);
       if (reply.message) {
         const next = [

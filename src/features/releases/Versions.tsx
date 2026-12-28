@@ -40,6 +40,7 @@ export function Versions({
   const [busy, wait] = useState(false),
     [error, warn] = useState(""),
     [demo, preview] = useState(false),
+    [verify, setVerify] = useState(false),
     [done, finish] = useState("");
   const [rows, set] = useState<Release[]>([]),
     [targets, list] = useState<Target[]>([]),
@@ -66,6 +67,7 @@ export function Versions({
     wait(true);
     warn("");
     finish("");
+    setVerify(false);
     set([]);
     choose("");
     list([]);
@@ -99,7 +101,15 @@ export function Versions({
     warn("");
     const r = await api("add", { releaseId: choice, targetId: dest });
     if (r.accepted && r.id) finish(r.id);
-    else warn(r.error || "A letöltés még nincs visszaigazolva.");
+    else {
+      if (r.error?.includes("Nincs visszaigazolás")) {
+        choose("");
+        set([]);
+        await api("jobs");
+        setVerify(true);
+      }
+      warn(r.error || "A letöltés még nincs visszaigazolva.");
+    }
     lock.current = false;
     wait(false);
   }
@@ -145,6 +155,19 @@ export function Versions({
           <p role="alert" className="text-rose-300">
             {error}
           </p>
+        )}
+        {verify && (
+          <button
+            className={button}
+            onClick={() => {
+              ref.current?.close();
+              window.dispatchEvent(
+                new CustomEvent("open-download", { detail: "" }),
+              );
+            }}
+          >
+            Letöltések ellenőrzése
+          </button>
         )}
         {done ? (
           <div className="space-y-4">

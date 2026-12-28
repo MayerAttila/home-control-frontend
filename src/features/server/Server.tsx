@@ -2,7 +2,7 @@ import { useService } from "../../ServerState";
 import { useState } from "react";
 import { FiServer, FiRefreshCw, FiSmartphone, FiCopy } from "react-icons/fi";
 import { button } from "../media/library";
-type Status = {
+export type Status = {
   cpu: number;
   memory: number;
   gpu: number | null;

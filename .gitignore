@@ -4,3 +4,4 @@ dist-desktop/
 .env*
 *.local
 *.log
+dist-demo/

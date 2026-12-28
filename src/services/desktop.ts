@@ -70,4 +70,4 @@ export type TvAction =
   | "down"
   | "mute"
   | "sound";
-export { desktop } from "../platform";
+export { platform as desktop } from "../platform";

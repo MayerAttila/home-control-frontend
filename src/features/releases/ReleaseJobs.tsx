@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { FiPause, FiPlay, FiRefreshCw, FiX } from "react-icons/fi";
 import { request, button, size } from "../media/library";
@@ -63,33 +64,26 @@ export function ReleaseJobs({
   visible: boolean;
   focus: string;
 }) {
-  const [rows, list] = useState<Job[]>([]),
-    [demo, preview] = useState(false),
-    [error, warn] = useState(""),
-    [busy, wait] = useState(""),
-    [revision, refresh] = useState(0);
-  useEffect(() => {
-    if (!visible) return;
-    let active = true,
-      pending = false;
-    async function load() {
-      if (pending || document.hidden) return;
-      pending = true;
+  const [busy, wait] = useState(""),
+    [actionError, warn] = useState("");
+  const {
+    data,
+    error: problem,
+    refetch,
+  } = useQuery({
+    queryKey: ["release-jobs", focus],
+    enabled: visible,
+    refetchInterval: 5000,
+    staleTime: 0,
+    queryFn: async () => {
       const r = await api("jobs");
-      pending = false;
-      if (active) {
-        warn(r.error || "");
-        preview(!!r.demo);
-        if (r.jobs) list(r.jobs);
-      }
-    }
-    void load();
-    const timer = setInterval(load, 5000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [visible, revision, focus]);
+      if (r.error) throw Error(r.error);
+      return r;
+    },
+  });
+  const rows = data?.jobs || [],
+    demo = !!data?.demo,
+    error = actionError || problem?.message;
   const found = rows.some((j) => j.id === focus);
   useEffect(() => {
     if (found && visible)
@@ -97,12 +91,16 @@ export function ReleaseJobs({
         .getElementById("job-" + focus)
         ?.scrollIntoView({ block: "center" });
   }, [found, focus, visible]);
-  async function send(id: string, action: string) {
+  async function send(
+    id: string,
+    action: "start" | "stop" | "refresh" | "clear",
+  ) {
+    warn("");
     wait(id);
     const r = await api("control", { id, action });
     wait("");
     if (r.error) warn(r.error);
-    else refresh((n) => n + 1);
+    else void refetch();
   }
   if (!rows.length && !error) return null;
   return (

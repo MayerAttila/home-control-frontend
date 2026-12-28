@@ -1,4 +1,4 @@
-import { preview } from "./platform";
+import { preview, capabilities } from "./platform";
 import { ServerState } from "./ServerState";
 import { Releases } from "./features/calendar/Releases";
 import { Calendar } from "./features/calendar/Calendar";
@@ -24,7 +24,7 @@ import {
   FiPlayCircle,
   FiMic,
 } from "react-icons/fi";
-import { desktop } from "./services/desktop";
+import { platform } from "./platform";
 import Tv from "./features/television/Tv";
 import { RoomField } from "./features/settings/RoomField";
 import { MicrophonePanel } from "./features/microphone/MicrophonePanel";
@@ -72,13 +72,13 @@ export default function App() {
             <header className="flex items-center gap-2 font-semibold md:mb-8">
               <FiHome className="size-9 rounded-xl bg-teal-300 p-2 text-slate-950" />{" "}
               Home Control
-              {!preview && (
+              {capabilities.desktop && (
                 <button
                   className="ml-auto md:hidden"
                   aria-label="Kilépés"
                   onClick={() => {
                     mic.stop();
-                    desktop.quit();
+                    platform.quit();
                   }}
                 >
                   <FiPower />
@@ -89,7 +89,7 @@ export default function App() {
               {pages.map(([label, Icon], i) => (
                 <button
                   key={i}
-                  disabled={preview && i !== 0}
+                  disabled={i === 3 && !capabilities.microphone}
                   aria-pressed={tab === i}
                   className="flex flex-col items-center gap-2 rounded-xl py-3 text-[10px] sm:text-xs font-medium text-slate-400 hover:bg-white/5 aria-pressed:bg-teal-300/10 aria-pressed:text-teal-200 md:flex-row md:gap-3 md:px-4 md:text-sm"
                   onClick={() => open(i)}
@@ -99,7 +99,7 @@ export default function App() {
                 </button>
               ))}
             </nav>
-            {!preview && (
+            {capabilities.desktop && (
               <div className="mt-auto hidden space-y-4 px-3 text-sm text-slate-400 md:block">
                 <p className={mic.active ? "text-teal-300" : ""}>
                   {mic.active ? "● Mikrofon aktív" : "○ Mikrofon ki"}
@@ -108,7 +108,7 @@ export default function App() {
                   className="flex items-center gap-2 py-2 hover:text-white"
                   onClick={() => {
                     mic.stop();
-                    desktop.quit();
+                    platform.quit();
                   }}
                 >
                   <FiPower />
@@ -123,28 +123,25 @@ export default function App() {
                 role="status"
                 className="mb-4 rounded-xl bg-teal-300/10 px-4 py-3 text-sm text-teal-200"
               >
-                Böngészős előnézet · Tesztadatok · Csak olvasható
+                Böngészős előnézet · Tesztadatok · A műveletek csak a demóra
+                hatnak.
               </p>
             )}
-            <div inert={preview} className="contents">
+            <div className="contents">
               <Releases open={() => open(7)}>
-                {!preview && (
-                  <>
-                    <ImportStatus />
-                    {tab === 7 && <Calendar discover={() => open(5)} />}
-                    <Wishlist open={() => open(2)} />
-                    {tab === 6 && <Server />}
-                    <Discover visible={tab === 5} />
-                    <div hidden={tab !== 4}>
-                      <Downloads
-                        focus={focus}
-                        page={tab === 4}
-                        visible={tab === 4 || tab === 0}
-                        overview={updateDownloads}
-                      />
-                    </div>
-                  </>
-                )}
+                <ImportStatus />
+                {tab === 7 && <Calendar discover={() => open(5)} />}
+                <Wishlist open={() => open(2)} />
+                {tab === 6 && <Server />}
+                <Discover visible={tab === 5} />
+                <div hidden={tab !== 4}>
+                  <Downloads
+                    focus={focus}
+                    page={tab === 4}
+                    visible={tab === 4 || tab === 0}
+                    overview={updateDownloads}
+                  />
+                </div>
                 <div hidden={tab !== 0}>
                   <Dashboard
                     downloads={downloads}
@@ -154,33 +151,35 @@ export default function App() {
                     visible={tab === 0}
                   />
                 </div>
-                {!preview && (
-                  <div
-                    className={
-                      tab === 1 || tab === 2
-                        ? "mx-auto max-w-[860px]"
-                        : "mx-auto max-w-[580px]"
-                    }
-                  >
-                    <div hidden={tab !== 1}>
-                      <Tv remote={remote} visible={tab === 1} />
-                    </div>
-                    <div hidden={tab !== 2}>
-                      <Library visible={tab === 2} />
-                      <h2 className="mt-8 text-xl font-semibold">
-                        Megosztás és tükrözés
-                      </h2>
-                      <Media
-                        selected={remote.selected}
-                        openTv={() => open(1)}
-                      />
-                    </div>
-                    <div hidden={tab !== 3}>
-                      <RoomField />
-                      <MicrophonePanel {...mic} />
-                    </div>
+                <div
+                  className={
+                    tab === 1 || tab === 2
+                      ? "mx-auto max-w-[860px]"
+                      : "mx-auto max-w-[580px]"
+                  }
+                >
+                  <div hidden={tab !== 1}>
+                    <Tv remote={remote} visible={tab === 1} />
                   </div>
-                )}
+                  <div hidden={tab !== 2}>
+                    <Library visible={tab === 2} />
+                    {capabilities.mirrorScreen && (
+                      <>
+                        <h2 className="mt-8 text-xl font-semibold">
+                          Megosztás és tükrözés
+                        </h2>
+                        <Media
+                          selected={remote.selected}
+                          openTv={() => open(1)}
+                        />
+                      </>
+                    )}
+                  </div>
+                  <div hidden={tab !== 3}>
+                    <RoomField />
+                    <MicrophonePanel {...mic} />
+                  </div>
+                </div>
               </Releases>
             </div>
           </div>

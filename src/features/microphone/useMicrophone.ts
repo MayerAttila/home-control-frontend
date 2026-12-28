@@ -1,7 +1,7 @@
-import { preview } from "../../platform";
+import { capabilities } from "../../platform";
 import { useState, useEffect } from "react";
 import { Microphone } from "./microphone";
-import { desktop as api } from "../../services/desktop";
+import { platform as api } from "../../platform";
 export function useMicrophone() {
   const [mic] = useState(() => new Microphone());
   const [id, setId] = useState(localStorage.input || "");
@@ -22,9 +22,10 @@ export function useMicrophone() {
     setInputs(all.filter((d) => d.kind === "audioinput" && d.deviceId));
   }
   useEffect(() => {
-    if (preview || !navigator.mediaDevices) return;
-    void refresh();
-    navigator.mediaDevices.ondevicechange = refresh;
+    if (!capabilities.microphone || !navigator.mediaDevices) return;
+    const update = () => void refresh().catch(() => setInputs([]));
+    update();
+    navigator.mediaDevices.ondevicechange = update;
     const unsubscribe = api.onStop(stop);
     window.addEventListener("pagehide", stop);
     return () => {

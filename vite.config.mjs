@@ -15,6 +15,8 @@ export default defineConfig(({ mode, command }) => ({
             "media-src hcvideo: blob:",
             "media-src 'self' blob:",
           );
+        if (mode !== "desktop" && command === "build")
+          html = html.replace("connect-src 'none'", "connect-src 'self'");
         if (command === "serve")
           html = html.replace(
             "connect-src 'none'",
@@ -24,5 +26,12 @@ export default defineConfig(({ mode, command }) => ({
       },
     },
   ],
-  build: { outDir: mode === "desktop" ? "dist-desktop" : "dist" },
+  build: {
+    outDir:
+      mode === "desktop"
+        ? "dist-desktop"
+        : mode === "demo"
+          ? "dist-demo"
+          : "dist",
+  },
 }));

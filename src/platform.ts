@@ -1,61 +1,43 @@
-// The preview shares the dashboard but never contacts real hardware or accounts.
-export const preview = import.meta.env.MODE !== "desktop";
-const noop = () => {};
-const unavailable = { error: "Ez a művelet az előnézetben nem elérhető." };
-const weather = (async (action: string) => {
-  if (action === "search") return [];
-  if (action === "locate") return { name: "Budapest", lat: 47.5, lon: 19.04 };
-  return { temp: 21, wind: 8, humidity: 57, code: 1, day: true };
-}) as Window["desktop"]["weather"];
-export const desktop: Window["desktop"] = preview
-  ? {
-      weather,
-      weatherIpDefault: false,
-      quit: noop,
-      state: noop,
-      onStop: () => noop,
-      media: async () => unavailable,
-      tv: async (action) => {
-        if (action === "discover")
-          return {
-            devices: [
-              { ip: "192.0.2.10", id: "demo", name: "Nappali · LG webOS" },
-            ],
-          };
-        if (action === "status" || action === "serverStatus")
-          return { paired: true, online: true, power: "on", volume: 20 };
-        return unavailable;
-      },
-    }
-  : window.desktop;
-export const bridges: Pick<Window, "library" | "downloads"> = preview
-  ? {
-      downloads: async () => ({ offline: true }),
-      library: {
-        onProgress: () => noop,
-        request: async (action) => {
-          if (action === "profile") return { active: "demo", name: "Demó" };
-          if (action === "personal")
-            return {
-              owner: "demo",
-              today: new Date().toLocaleDateString("sv-SE"),
-              cards: [],
-              events: [],
-              alerts: [],
-              fresh: [],
-              enabled: false,
-              available: false,
-              loading: false,
-              note: "",
-            };
-          if (action === "overview") return { items: [], resume: [] };
-          if (action === "nowPlaying") return {};
-          return unavailable;
-        },
-      },
-    }
-  : { library: window.library, downloads: window.downloads };
+import type { Adapter, ReleaseRequest, TransferRequest } from "./api/contracts";
+import { failure } from "./api/http";
+import { browser } from "./platform/browser";
+import { demo } from "./platform/demo";
+import { electron } from "./platform/electron";
+const native = import.meta.env.MODE === "desktop";
+export const preview = import.meta.env.MODE === "demo";
+const transport: Adapter = native ? electron() : preview ? demo : browser;
+export const capabilities = {
+  desktop: native,
+  mirrorScreen: native,
+  localFolders: native,
+  upload: !preview,
+  microphone: !preview && !!navigator.mediaDevices?.getUserMedia,
+  nativeNotifications: native,
+};
+export const platform = {
+  ...transport.native,
+  onProgress: transport.onProgress,
+  weatherIpDefault: transport.weatherIpDefault,
+  capabilities,
+};
+export const videoBase = native ? "hcvideo://library/" : "/api/v1/media/video/";
 
-export const videoBase = preview
-  ? "/api/v1/media/video/"
-  : "hcvideo://library/";
+function guarded<A extends unknown[], T>(call: (...args: A) => Promise<T>) {
+  return async (...args: A) => {
+    try {
+      return await call(...args);
+    } catch (e) {
+      return failure(e);
+    }
+  };
+}
+const release = guarded(transport.releases) as Adapter["releases"];
+const transfer = guarded(transport.transfers) as Adapter["transfers"];
+export const api = {
+  monitor: { getStatus: guarded(transport.monitor) },
+  devices: { tv: guarded(transport.tv) as Adapter["tv"] },
+  media: guarded(transport.media) as Adapter["media"],
+  weather: transport.weather,
+  releases: (...args: ReleaseRequest) => release(args[0], args[1]),
+  transfers: (...args: TransferRequest) => transfer(args[0], args[1]),
+};

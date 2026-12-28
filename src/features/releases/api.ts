@@ -1,4 +1,4 @@
-import { bridges } from "../../platform";
+import { api as client } from "../../platform";
 export type Target = {
   id: string;
   label: string;
@@ -29,7 +29,7 @@ export type Job = {
   size?: number;
   media?: { id: string; season?: number; episode?: number };
 };
-type Reply = {
+export type Reply = {
   error?: string;
   demo?: boolean;
   accepted?: boolean;
@@ -38,10 +38,4 @@ type Reply = {
   releases?: Release[];
   jobs?: Job[];
 };
-export async function api(action: string, input: object = {}): Promise<Reply> {
-  try {
-    return (await bridges.downloads("media", { action, input })) as Reply;
-  } catch {
-    return { error: "A médiaszolgáltatás nem elérhető." };
-  }
-}
+export const api = client.releases;

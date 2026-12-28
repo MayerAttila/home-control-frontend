@@ -1,4 +1,4 @@
-import { bridges } from "../../platform";
+import { platform } from "../../platform";
 import { useService } from "../../ServerState";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useRef, type ReactNode } from "react";
@@ -336,7 +336,7 @@ export function MediaOverview({
     if (!visible) return;
     let active = true;
     const refresh = () => void refetch();
-    const unsub = bridges.library.onProgress((status) => {
+    const unsub = platform.onProgress((status) => {
       if (status?.completed && !status.running)
         setTimeout(() => {
           if (active) void refresh();

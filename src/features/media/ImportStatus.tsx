@@ -1,4 +1,4 @@
-import { bridges } from "../../platform";
+import { platform } from "../../platform";
 import { useEffect, useState } from "react";
 import { FiAlertCircle, FiCheckCircle, FiUpload, FiX } from "react-icons/fi";
 import { request, type ImportState } from "./library";
@@ -6,7 +6,7 @@ export function ImportStatus() {
   const [state, set] = useState<ImportState | null>(null);
   useEffect(() => {
     let current = true;
-    const unsubscribe = bridges.library.onProgress((next) => {
+    const unsubscribe = platform.onProgress((next) => {
       current = false;
       set(next);
     });

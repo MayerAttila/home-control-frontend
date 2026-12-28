@@ -1,3 +1,4 @@
+import { capabilities } from "../../platform";
 import { useReleases } from "../calendar/Releases";
 import { Versions } from "../releases/Versions";
 import { Details } from "./Details";
@@ -38,7 +39,7 @@ type Reply = {
 const load = (payload: object) =>
   request("discover", payload) as Promise<Reply>;
 export function Discover({ visible }: { visible: boolean }) {
-  const [managed, setManaged] = useState(false);
+  const [managed, setManaged] = useState(!capabilities.desktop);
   const [configured, configure] = useState(false),
     [revision, reload] = useState(0);
   const { cards: saved, save } = useReleases();
@@ -81,7 +82,7 @@ export function Discover({ visible }: { visible: boolean }) {
         });
         if (!active) return;
         configure(!!r.configured);
-        setManaged(!!r.managed);
+        setManaged(!capabilities.desktop || !!r.managed);
         if (r.demo || r.error) {
           preview(true);
           show(samples);

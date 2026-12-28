@@ -4,6 +4,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { api } from "./platform";
 import { request, type Reply } from "./features/media/library";
 
 // A new cache on profile switches prevents displaying another account's data.
@@ -36,7 +37,10 @@ export function useService<T extends { error?: string } = Reply>(
     enabled,
     refetchInterval: (q) => (q.state.error ? 30000 : interval),
     queryFn: async () => {
-      const data = await request(action);
+      const data =
+        action === "jetson"
+          ? await api.monitor.getStatus()
+          : await request(action);
       if (data.error) throw Error(data.error);
       return data as T;
     },

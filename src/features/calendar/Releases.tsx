@@ -1,5 +1,4 @@
-import { preview } from "../../platform";
-import { bridges } from "../../platform";
+import { platform } from "../../platform";
 import {
   createContext,
   useContext,
@@ -165,7 +164,7 @@ export function Releases({
             );
           owner = profile.active;
           try {
-            if (!preview)
+            if (platform.capabilities.desktop)
               await migrate(owner, async (input) => {
                 const r = await call(input);
                 apply(r);
@@ -201,7 +200,7 @@ export function Releases({
     submit.current = send;
     void send({ op: "get" });
     const refresh = () => void send({ op: "refresh" });
-    const off = bridges.library.onProgress((s) => {
+    const off = platform.onProgress((s) => {
       if (s && !s.running && s.completed) {
         clearTimeout(afterImport);
         afterImport = window.setTimeout(refresh, 15000);

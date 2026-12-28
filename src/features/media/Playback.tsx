@@ -1,3 +1,4 @@
+import { api } from "../../platform";
 import { videoBase } from "../../platform";
 import {
   createContext,
@@ -9,7 +10,7 @@ import {
 } from "react";
 import { FiPlay, FiTv, FiX, FiPause, FiSquare } from "react-icons/fi";
 import { request, button, input, type Film } from "./library";
-import { desktop, type Device } from "../../services/desktop";
+import { type Device } from "../../services/desktop";
 type Track = {
   index: number;
   type: string;
@@ -352,7 +353,7 @@ function Cast({ job, close }: { job: Job; close: () => void }) {
       current.current = film.id;
       const next = await following(film);
       if (!active) return;
-      const tv = await desktop.tv("jellyfin", device.ip, device.mac || "");
+      const tv = await api.devices.tv("jellyfin", device.ip, device.mac || "");
       if (!active) return;
       if (tv.error) throw Error(tv.error);
       tell("Várakozás a tévé Jellyfin-kapcsolatára…");

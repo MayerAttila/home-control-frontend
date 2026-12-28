@@ -1,4 +1,4 @@
-import { bridges } from "../../platform";
+import { api } from "../../platform";
 import { useQuery } from "@tanstack/react-query";
 import { ReleaseJobs } from "../releases/ReleaseJobs";
 import { useEffect, useState, useRef } from "react";
@@ -110,12 +110,13 @@ export function Downloads({
     setNote("");
     setError("");
   }
-  async function run(action: string, input?: unknown) {
+  async function run(...args: import("../../api/contracts").TransferRequest) {
+    const [action] = args;
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
     try {
-      let r = await bridges.downloads(action, input);
+      let r = await api.transfers(...args);
       if (!r.error && !r.offline && !r.items) {
         if (action === "add") {
           setAdding(false);
@@ -123,7 +124,13 @@ export function Downloads({
           setFilter("Mind");
           setQuery("");
         }
-        r = await bridges.downloads("list");
+        r = await api.transfers("list");
+      }
+      if (action === "add" && r.error) {
+        const check = await api.transfers("list");
+        if (check.items) setItems(check.items);
+        setAdding(false);
+        setNote(r.error);
       }
       if (r.offline) reset();
       setError(r.error || "");
@@ -142,7 +149,7 @@ export function Downloads({
     queryKey: ["transfers"],
     enabled: visible && !busy && !demo,
     queryFn: async () => {
-      const r = await bridges.downloads("list");
+      const r = await api.transfers("list");
       if (r.error) throw Error(r.error);
       return r;
     },

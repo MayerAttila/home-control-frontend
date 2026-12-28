@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
-const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
+const server = await preview({
+  mode: "demo",
+  preview: { host: "127.0.0.1", port: 0 },
+});
 let browser;
 try {
   browser = await chromium.launch({
@@ -35,6 +38,24 @@ try {
       await page.getByRole("button", { name: "Kilépés" }).count(),
       0,
     );
+    for (const name of [
+      "Távirányító",
+      "Média",
+      "Letöltések",
+      "Felfedezés",
+      "Szerver",
+      "Naptár",
+      "Áttekintés",
+    ]) {
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name, exact: true })
+        .click({ timeout: 3000 });
+      if (name === "Média")
+        assert.equal(await page.getByText("Megosztás és tükrözés").count(), 0);
+      if (name === "Szerver")
+        await page.getByText("CPU", { exact: true }).waitFor({ timeout: 3000 });
+    }
     assert.deepEqual(errors, []);
     await page.close();
     console.log("Web preview OK", width);

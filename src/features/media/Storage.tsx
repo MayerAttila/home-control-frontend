@@ -1,3 +1,4 @@
+import { capabilities } from "../../platform";
 import { useService } from "../../ServerState";
 import { BatchEditor } from "./BatchEditor";
 import { useState } from "react";
@@ -22,7 +23,7 @@ export function Storage({
   const [note, say] = useState("");
   const [expanded, expand] = useState(false);
   const folders = stats.folders || [];
-  async function pick(action: string) {
+  async function pick(action: "pick" | "pickFolder") {
     work(true);
     say("");
     const result = await request(action);
@@ -50,25 +51,29 @@ export function Storage({
           >
             <FiRefreshCw />
           </button>
-          <button
-            id="library-import"
-            className="flex items-center gap-2 rounded-xl bg-teal-300 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-200"
-            onClick={() => pick("pick")}
-            title="Több fájlt is kijelölhetsz a Ctrl vagy a Shift segítségével"
-            disabled={busy || !folders.length || choices.length > 0}
-          >
-            <FiUpload />
-            Importálás
-          </button>
-          <button
-            className={button}
-            disabled={busy || !folders.length || choices.length > 0}
-            onClick={() => pick("pickFolder")}
-            title="Mappa és almappák importálása"
-          >
-            <FiFolder />
-            Mappa
-          </button>
+          {capabilities.upload && (
+            <button
+              id="library-import"
+              className="flex items-center gap-2 rounded-xl bg-teal-300 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-200"
+              onClick={() => pick("pick")}
+              title="Több fájlt is kijelölhetsz a Ctrl vagy a Shift segítségével"
+              disabled={busy || !folders.length || choices.length > 0}
+            >
+              <FiUpload />
+              Importálás
+            </button>
+          )}
+          {capabilities.localFolders && (
+            <button
+              className={button}
+              disabled={busy || !folders.length || choices.length > 0}
+              onClick={() => pick("pickFolder")}
+              title="Mappa és almappák importálása"
+            >
+              <FiFolder />
+              Mappa
+            </button>
+          )}
         </div>
       </div>
       {stats.disks?.map((d) => (

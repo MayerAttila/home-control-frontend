@@ -1,4 +1,4 @@
-import { bridges } from "../../platform";
+import { api } from "../../platform";
 export type Film = {
   id: string;
   title: string;
@@ -69,16 +69,7 @@ declare global {
     };
   }
 }
-export async function request(
-  action: string,
-  payload?: object,
-): Promise<Reply> {
-  try {
-    return await bridges.library.request(action, payload);
-  } catch {
-    return { error: "Nem sikerült kapcsolódni a klienshez." };
-  }
-}
+export const request = api.media;
 export function size(bytes: number) {
   const units = ["B", "KiB", "MiB", "GiB", "TiB"];
   let i = 0;
