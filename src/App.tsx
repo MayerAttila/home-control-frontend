@@ -1,3 +1,4 @@
+import { Settings } from "./features/settings/Settings";
 import { MobileNav } from "./MobileNav";
 import { SessionButton } from "./SessionGate";
 import { preview, capabilities } from "./platform";
@@ -15,6 +16,7 @@ import { Media } from "./features/media/Media";
 import { useTelevision } from "./features/television/useTelevision";
 import { useState, useEffect } from "react";
 import {
+  FiSettings,
   FiCalendar,
   FiServer,
   FiCompass,
@@ -41,6 +43,7 @@ const pages = [
   ["Felfedezés", FiCompass],
   ["Szerver", FiServer],
   ["Naptár", FiCalendar],
+  ["Beállítások", FiSettings],
 ] as const;
 export default function App() {
   const [downloads, updateDownloads] = useState<DownloadState>({
@@ -58,6 +61,11 @@ export default function App() {
     return () => window.removeEventListener("open-download", jump);
   }, []);
   const [tab, open] = useState(0);
+  const [room, setRoom] = useState(() => localStorage.room || "");
+  function rename(value: string) {
+    localStorage.room = value;
+    setRoom(value);
+  }
   const remote = useTelevision({ visible: tab <= 1 });
   const mic = useMicrophone();
   const [profileRevision, resetProfile] = useState(0);
@@ -97,7 +105,7 @@ export default function App() {
             <nav
               className={
                 (capabilities.desktop ? "grid" : "hidden md:grid") +
-                " mt-3 grid-cols-4 sm:grid-cols-8 gap-1 md:grid-cols-1 md:gap-2"
+                " mt-3 grid-cols-3 sm:grid-cols-5 gap-1 md:grid-cols-1 md:gap-2"
               }
             >
               {pages.map(([label, Icon], i) => (
@@ -143,6 +151,14 @@ export default function App() {
             <div className="contents">
               <Releases open={() => open(7)}>
                 <ImportStatus />
+                {tab === 8 && (
+                  <Settings
+                    open={open}
+                    remote={remote}
+                    room={room}
+                    rename={rename}
+                  />
+                )}
                 {tab === 7 && <Calendar discover={() => open(5)} />}
                 <Wishlist open={() => open(2)} />
                 {tab === 6 && <Server />}
@@ -189,7 +205,7 @@ export default function App() {
                     )}
                   </div>
                   <div hidden={tab !== 3}>
-                    <RoomField />
+                    <RoomField room={room} rename={rename} />
                     <MicrophonePanel {...mic} />
                   </div>
                 </div>

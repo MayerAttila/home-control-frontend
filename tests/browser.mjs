@@ -45,9 +45,13 @@ try {
       "Felfedezés",
       "Szerver",
       "Naptár",
+      "Beállítások",
       "Áttekintés",
     ]) {
-      if (width < 768 && ["Letöltések", "Szerver", "Naptár"].includes(name))
+      if (
+        width < 768 &&
+        ["Letöltések", "Szerver", "Naptár", "Beállítások"].includes(name)
+      )
         await page
           .getByRole("button", { name: "Továbbiak", exact: true })
           .click({ timeout: 3000 });
@@ -59,6 +63,29 @@ try {
         assert.equal(await page.getByText("Megosztás és tükrözés").count(), 0);
       if (name === "Szerver")
         await page.getByText("CPU", { exact: true }).waitFor({ timeout: 3000 });
+      if (name === "Beállítások") {
+        const settings = page.getByRole("region", { name: "Beállítások" });
+        await settings
+          .getByRole("button", { name: "Égkék" })
+          .click({ timeout: 3000 });
+        await page
+          .locator('html[data-accent="sky"]')
+          .waitFor({ timeout: 3000 });
+        await settings
+          .getByRole("button", { name: "Csillag" })
+          .click({ timeout: 3000 });
+        await settings
+          .getByRole("button", { name: "Csillag", pressed: true })
+          .waitFor({ timeout: 3000 });
+        const toggle = settings.getByRole("switch", {
+          name: "Új megjelenések",
+        });
+        await toggle.click();
+        await settings
+          .getByRole("switch", { name: "Új megjelenések", checked: false })
+          .waitFor({ timeout: 3000 });
+        await settings.getByLabel("Helyiség vagy gép neve").fill("Dolgozó");
+      }
       const overflow = await page.evaluate(() =>
         document.documentElement.scrollWidth > innerWidth
           ? [...document.querySelectorAll("main *")]

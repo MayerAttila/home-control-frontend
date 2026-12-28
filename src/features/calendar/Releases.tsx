@@ -33,6 +33,8 @@ type Alert = {
   title: string;
 };
 type State = {
+  accent?: string;
+  avatar?: string;
   owner: string;
   today: string;
   cards: Card[];
@@ -63,6 +65,7 @@ type Model = State & {
   move: (month: string) => void;
   count: number;
   refresh: () => void;
+  appearance: (key: "accent" | "avatar", value: string) => Promise<string>;
   toggle: () => void;
   toggleAvailable: () => void;
   save: (card: Card, add: boolean) => Promise<string>;
@@ -215,6 +218,12 @@ export function Releases({
       window.removeEventListener("tmdb-change", refresh);
     };
   }, [month, state.today]);
+  useEffect(() => {
+    document.documentElement.dataset.accent = state.accent || "teal";
+    return () => {
+      delete document.documentElement.dataset.accent;
+    };
+  }, [state.accent]);
   const { today, enabled, available, alerts } = state;
   function dismiss(kind: Alert["kind"]) {
     void submit.current({
@@ -234,6 +243,8 @@ export function Releases({
         move,
         count: state.cards.length,
         dismiss,
+        appearance: (key, value) =>
+          submit.current({ op: "appearance", key, value }),
         toggle: () =>
           void submit.current({
             op: "settings",

@@ -1,4 +1,12 @@
 import { FiCheck, FiPlus, FiX } from "react-icons/fi";
+import { useReleases } from "../calendar/Releases";
+import { FiStar, FiMoon, FiFilm, FiMusic } from "react-icons/fi";
+export const avatars = {
+  star: FiStar,
+  moon: FiMoon,
+  film: FiFilm,
+  music: FiMusic,
+};
 import { button } from "./library";
 export type Profile = { id: string; name: string };
 export function Avatar({
@@ -8,6 +16,11 @@ export function Avatar({
   profile: Profile;
   small?: boolean;
 }) {
+  const prefs = useReleases();
+  const Icon =
+    prefs?.owner === profile.id
+      ? avatars[prefs.avatar as keyof typeof avatars]
+      : undefined;
   const tone = [
     "from-teal-200 to-cyan-500",
     "from-amber-200 to-orange-400",
@@ -23,7 +36,11 @@ export function Avatar({
         (small ? " size-7 rounded-lg" : " size-20 rounded-2xl text-3xl")
       }
     >
-      {Array.from(profile.name.trim())[0]?.toLocaleUpperCase("hu")}
+      {Icon ? (
+        <Icon />
+      ) : (
+        Array.from(profile.name.trim())[0]?.toLocaleUpperCase("hu")
+      )}
     </span>
   );
 }

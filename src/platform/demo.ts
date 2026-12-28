@@ -2,6 +2,7 @@ import type { Adapter } from "../api/contracts";
 import { browserNative, noop, unavailable } from "../api/contracts";
 import type { Card } from "../features/discover/catalog";
 const device = { ip: "192.0.2.10", id: "demo", name: "Nappali · LG webOS" };
+const appearance = { accent: "teal", avatar: "letter" };
 let on = true,
   volume = 20,
   muted = false,
@@ -83,6 +84,8 @@ export const demo: Adapter = {
           managed: true,
         };
       case "personal": {
+        if (p.op === "appearance" && (p.key === "accent" || p.key === "avatar"))
+          appearance[p.key] = String(p.value);
         if (p.op === "save") {
           cards = cards.filter((c) => c.id !== p.card.id);
           if (p.add) cards.unshift(p.card);
@@ -93,6 +96,7 @@ export const demo: Adapter = {
         }
         const today = new Date().toLocaleDateString("sv-SE");
         return {
+          ...appearance,
           owner: "demo",
           today,
           cards,
