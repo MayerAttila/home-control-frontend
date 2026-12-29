@@ -147,13 +147,14 @@ export function Downloads({
   }
   const transfers = useQuery({
     queryKey: ["transfers"],
-    enabled: visible && !busy && !demo,
+    enabled: !busy && !demo,
     queryFn: async () => {
       const r = await api.transfers("list");
       if (r.error) throw Error(r.error);
       return r;
     },
-    refetchInterval: (q) => (q.state.data?.offline ? false : 5000),
+    refetchInterval: (q) =>
+      q.state.data?.offline ? false : visible ? 5000 : 30000,
     staleTime: 0,
   });
   useEffect(() => {

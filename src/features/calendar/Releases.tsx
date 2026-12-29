@@ -32,7 +32,15 @@ type Alert = {
   day: string;
   title: string;
 };
+export type Notice = Omit<Alert, "kind"> & {
+  kind: Alert["kind"] | "downloads" | "service" | "storage";
+  read?: boolean;
+  at?: number;
+};
 type State = {
+  system?: boolean;
+  downloads?: boolean;
+  inbox?: Notice[];
   accent?: string;
   avatar?: string;
   owner: string;
@@ -66,6 +74,7 @@ type Model = State & {
   count: number;
   refresh: () => void;
   appearance: (key: "accent" | "avatar", value: string) => Promise<string>;
+  notify: (p: object) => Promise<string>;
   toggle: () => void;
   toggleAvailable: () => void;
   save: (card: Card, add: boolean) => Promise<string>;
@@ -245,6 +254,7 @@ export function Releases({
         dismiss,
         appearance: (key, value) =>
           submit.current({ op: "appearance", key, value }),
+        notify: (p) => submit.current(p),
         toggle: () =>
           void submit.current({
             op: "settings",

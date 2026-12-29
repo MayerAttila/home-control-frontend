@@ -2,6 +2,17 @@ import type { Adapter } from "../api/contracts";
 import { browserNative, noop, unavailable } from "../api/contracts";
 import type { Card } from "../features/discover/catalog";
 const device = { ip: "192.0.2.10", id: "demo", name: "Nappali · LG webOS" };
+const preferences = { downloads: true, system: true };
+const demoInbox = [
+  { kind: "downloads", title: "Sintel • 1080p", read: false },
+  { kind: "enabled", title: "Big Buck Bunny", read: false },
+  { kind: "available", title: "Tears of Steel", read: true },
+].map((a, i) => ({
+  ...a,
+  key: String(i),
+  day: new Date().toLocaleDateString("sv-SE"),
+  at: Date.now() - i * 3600000,
+}));
 const appearance = { accent: "teal", avatar: "letter" };
 let on = true,
   volume = 20,
@@ -69,6 +80,8 @@ export const demo: Adapter = {
   },
   async media(action, input) {
     const p = input as {
+      keys: string[];
+      read?: boolean;
       op: string;
       card: Card;
       add: boolean;
@@ -92,11 +105,21 @@ export const demo: Adapter = {
         }
         if (p.op === "settings") {
           if (p.key === "enabled") enabled = p.value;
-          else available = p.value;
+          else if (p.key === "available") available = p.value;
+          else if (p.key === "system" || p.key === "downloads")
+            preferences[p.key] = p.value;
         }
+        if (p.op === "read")
+          for (const a of demoInbox)
+            if (p.keys.includes(a.key)) a.read = p.read !== false;
+        if (p.op === "clearRead")
+          for (let i = demoInbox.length - 1; i >= 0; i--)
+            if (demoInbox[i].read) demoInbox.splice(i, 1);
         const today = new Date().toLocaleDateString("sv-SE");
         return {
           ...appearance,
+          ...preferences,
+          inbox: [...demoInbox],
           owner: "demo",
           today,
           cards,

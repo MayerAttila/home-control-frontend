@@ -1,3 +1,4 @@
+import { Inbox } from "./features/calendar/Inbox";
 import { Settings } from "./features/settings/Settings";
 import { MobileNav } from "./MobileNav";
 import { SessionButton } from "./SessionGate";
@@ -60,6 +61,7 @@ export default function App() {
     window.addEventListener("open-download", jump);
     return () => window.removeEventListener("open-download", jump);
   }, []);
+  const [bell, setBell] = useState<HTMLDivElement | null>(null);
   const [tab, open] = useState(0);
   const [room, setRoom] = useState(() => localStorage.room || "");
   function rename(value: string) {
@@ -82,9 +84,10 @@ export default function App() {
           className="mx-auto max-w-[1320px] text-[15px] md:flex [&_button:enabled]:cursor-pointer [&_button:disabled]:opacity-50 [&_button]:transition-colors"
         >
           <aside className="border-white/10 bg-[#101825] p-4 md:sticky md:overflow-y-auto md:top-0 md:flex md:h-screen md:w-52 md:shrink-0 md:flex-col md:border-r md:py-7">
-            <header className="flex items-center gap-2 font-semibold md:mb-8">
+            <header className="flex items-center gap-2 font-semibold md:flex-wrap md:mb-1">
               <FiHome className="size-9 rounded-xl bg-teal-300 p-2 text-slate-950" />{" "}
               Home Control
+              <div ref={setBell} className="ml-auto md:order-last md:w-full" />
               <SessionButton />
               {capabilities.desktop && (
                 <button
@@ -150,6 +153,7 @@ export default function App() {
             )}
             <div className="contents">
               <Releases open={() => open(7)}>
+                <Inbox target={bell} open={open} />
                 <ImportStatus />
                 {tab === 8 && (
                   <Settings

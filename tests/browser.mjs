@@ -38,6 +38,28 @@ try {
       await page.getByRole("button", { name: "Kilépés" }).count(),
       0,
     );
+    const bell = page.getByRole("button", { name: "Értesítések", exact: true });
+    await bell.click({ timeout: 3000 });
+    const inbox = page.getByRole("dialog", { name: "Értesítési központ" });
+    await inbox.getByText("Olvasatlan · 2").click({ timeout: 3000 });
+    await inbox
+      .getByRole("button", { name: "Mind olvasottnak jelölése" })
+      .click();
+    await inbox
+      .getByText("Nincs olvasatlan értesítés.")
+      .waitFor({ timeout: 3000 });
+    await inbox.getByText("Mind", { exact: true }).click();
+    await inbox
+      .getByRole("button", { name: /Olvasatlannak jelölés – Sintel/ })
+      .click();
+    await inbox.getByText("Olvasatlan · 1").waitFor({ timeout: 3000 });
+    await inbox.getByText("Letöltés kész").click();
+    assert.equal(await inbox.isVisible(), false);
+    await bell.click();
+    await inbox.getByText("Olvasatlan · 0").waitFor({ timeout: 3000 });
+    await inbox.getByText("Olvasottak törlése").click();
+    await inbox.getByText("Még nincs értesítés.").waitFor({ timeout: 3000 });
+    await page.keyboard.press("Escape");
     for (const name of [
       "Távirányító",
       "Média",

@@ -261,6 +261,30 @@ export function Settings({
                 checked={prefs.available}
                 toggle={prefs.toggleAvailable}
               />
+              <Toggle
+                title="Befejezett letöltések"
+                desc="Amikor egy letöltés elkészül."
+                checked={prefs.downloads !== false}
+                toggle={() =>
+                  void prefs.notify({
+                    op: "settings",
+                    key: "downloads",
+                    value: prefs.downloads === false,
+                  })
+                }
+              />
+              <Toggle
+                title="Rendszerjelzések"
+                desc="Szolgáltatáskiesés vagy 10% alatti szabad tárhely."
+                checked={prefs.system !== false}
+                toggle={() =>
+                  void prefs.notify({
+                    op: "settings",
+                    key: "system",
+                    value: prefs.system === false,
+                  })
+                }
+              />
             </fieldset>
             {prefs.note && (
               <p role="status" className="text-sm text-amber-200">
