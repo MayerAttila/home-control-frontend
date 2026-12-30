@@ -71,7 +71,14 @@ export const demo: Adapter = {
         uptime: 86400,
         connected: false,
         remote: "",
-        services: ["Jellyfin", "qBittorrent", "Seerr"].map((name) => ({
+        services: [
+          "Jellyfin",
+          "qBittorrent",
+          "Seerr",
+          "Radarr",
+          "Sonarr",
+          "Prowlarr",
+        ].map((name) => ({
           name,
           online: true,
         })),

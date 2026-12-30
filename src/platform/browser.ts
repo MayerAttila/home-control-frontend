@@ -77,7 +77,14 @@ export const browser: Adapter = {
         remote: /^https:\/\/[a-z0-9.-]+\.ts\.net$/i.test(s.remote)
           ? s.remote
           : "",
-        services: ["Jellyfin", "qBittorrent", "Seerr"].map((name) => ({
+        services: [
+          "Jellyfin",
+          "qBittorrent",
+          "Seerr",
+          "Radarr",
+          "Sonarr",
+          "Prowlarr",
+        ].map((name) => ({
           name,
           online: s.services[name] === true,
         })),

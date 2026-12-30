@@ -103,22 +103,24 @@ export function Server() {
       />
       <div className={box}>
         <h2 className="mb-3 font-semibold">Helyi szolgáltatások</h2>
-        {["Jellyfin", "qBittorrent", "Seerr"].map((n, i) => (
+        {(
+          server?.services ??
+          [
+            "Jellyfin",
+            "qBittorrent",
+            "Seerr",
+            "Radarr",
+            "Sonarr",
+            "Prowlarr",
+          ].map((name) => ({ name, online: false }))
+        ).map(({ name: n, online }) => (
           <div
             className="flex justify-between border-t border-white/5 py-3 text-sm"
             key={n}
           >
             {n}
-            <span
-              className={
-                server?.services[i].online ? "text-teal-300" : "text-slate-400"
-              }
-            >
-              {!server
-                ? "Ismeretlen"
-                : server.services[i].online
-                  ? "Elérhető"
-                  : "Nem elérhető"}
+            <span className={online ? "text-teal-300" : "text-slate-400"}>
+              {!server ? "Ismeretlen" : online ? "Elérhető" : "Nem elérhető"}
             </span>
           </div>
         ))}
