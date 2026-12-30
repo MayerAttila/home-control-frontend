@@ -6,7 +6,6 @@ import {
   FiAlertCircle,
 } from "react-icons/fi";
 import { api } from "../releases/api";
-import { CastButton } from "../media/Playback";
 import type { Item } from "./Downloads";
 
 const labels = {
@@ -66,14 +65,12 @@ export function TransferDetails({
   format: (n: number) => string;
   refresh: () => void;
 }) {
-  const [picked, pick] = useState("");
   const [busy, wait] = useState(false);
   const [message, tell] = useState("");
   const flow = i.flow,
     stage = flow?.stage,
     ready = stage === "ready";
   const videos = flow?.playable || [];
-  const video = videos.find((v) => v.id === picked) || videos[0];
   const trackers = i.trackers,
     working = trackers?.filter((t) => t.status === 2).length;
   async function retry() {
@@ -228,26 +225,6 @@ export function TransferDetails({
           </details>
         )}
       </div>
-      {video && (
-        <div className="flex flex-wrap items-center gap-2">
-          {videos.length > 1 && (
-            <select
-              aria-label="Lejátszandó rész"
-              className="rounded-lg border border-slate-600 bg-slate-900 px-2 py-2 text-sm"
-              value={video.id}
-              onChange={(e) => pick(e.target.value)}
-            >
-              {videos.map((v, k) => (
-                <option key={v.id} value={v.id}>
-                  {v.season != null ? v.season + ". évad · " : ""}
-                  {v.episode ?? k + 1}. rész
-                </option>
-              ))}
-            </select>
-          )}
-          <CastButton key={video.id} id={video.id} />
-        </div>
-      )}
     </div>
   );
 }

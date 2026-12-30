@@ -49,50 +49,6 @@ function stamp(t: number) {
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
 }
-export function CastButton({ id }: { id: string }) {
-  const start = useContext(Playback);
-  const [busy, wait] = useState(false);
-  const [error, warn] = useState("");
-  const active = useRef(true);
-  useEffect(() => {
-    active.current = true;
-    return () => {
-      active.current = false;
-    };
-  }, []);
-  async function cast() {
-    wait(true);
-    warn("");
-    try {
-      const result: ResponseData = await request("playItem", { id });
-      if (!active.current) return;
-      if (result.film?.id === id) start(result.film, true, defaults);
-      else warn(result.error || "Ez a videó nem érhető el az aktív profilban.");
-    } finally {
-      wait(false);
-    }
-  }
-  return (
-    <>
-      <button
-        disabled={busy}
-        className={
-          button + " !bg-teal-300/10 !text-teal-200 hover:!bg-teal-300/20"
-        }
-        onClick={cast}
-      >
-        <FiTv />
-        {busy ? "Betöltés…" : "Lejátszás a tévén"}
-      </button>
-      {error && (
-        <span role="alert" className="text-amber-200">
-          {error}
-        </span>
-      )}
-    </>
-  );
-}
-
 export function PlayButtons({
   id,
   compact = false,
