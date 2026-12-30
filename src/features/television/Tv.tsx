@@ -119,7 +119,7 @@ export default function Tv({
       <div
         className={
           selected
-            ? "mt-2 grid min-w-0 items-start gap-3 md:grid-cols-[minmax(260px,36%)_minmax(0,1fr)]"
+            ? "mt-2 grid min-w-0 items-start gap-3 md:grid-cols-[minmax(260px,36%)_minmax(0,1fr)] md:grid-rows-[auto_auto_1fr]"
             : "mt-3"
         }
       >

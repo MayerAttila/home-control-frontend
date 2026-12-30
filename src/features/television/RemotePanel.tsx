@@ -215,6 +215,7 @@ export function RemotePanel({
       </div>
       <fieldset
         disabled={!!remote.busy || remote.scanning}
+        aria-label="Távirányító"
         className="min-w-0 md:row-span-2 rounded-3xl border border-white/10 bg-[#151f2f] p-4"
       >
         <div className="mb-2 flex justify-end">
@@ -333,35 +334,11 @@ export function RemotePanel({
             </>
           )}
         </button>
-      </fieldset>
-      <fieldset
-        disabled={!!remote.busy || remote.scanning}
-        className="min-w-0 space-y-3"
-      >
-        <section className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
-          <h3 className="mb-3 flex items-center gap-2 font-semibold">
-            <FiMonitor className="text-teal-300" />
-            HDMI-bemenetek
-          </h3>
-          <div className="grid grid-cols-3 gap-2">
-            {info.inputs?.map((i) => (
-              <button
-                key={i.id}
-                title={i.name}
-                className={btn + " px-1"}
-                onClick={() => run({ kind: "input", value: i.id })}
-              >
-                HDMI {i.id.slice(-1)}
-              </button>
-            ))}
-          </div>
-          {!info.inputs?.length && (
-            <p className="text-sm text-slate-400">Nincs elérhető bemenet.</p>
-          )}
-        </section>
-        <section className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
-          <h3 className="mb-3 font-semibold">Alkalmazások</h3>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
+        <section
+          aria-label="Alkalmazások"
+          className="mt-3 border-t border-white/10 pt-3"
+        >
+          <div className="grid grid-cols-2 gap-2">
             <button className={btn} onClick={() => send("jellyfin")}>
               <SiJellyfin className="text-violet-300" />
               Jellyfin
@@ -424,6 +401,32 @@ export function RemotePanel({
                 <button className={btn}>Mentés</button>
               </form>
             )}
+        </section>
+      </fieldset>
+      <fieldset
+        disabled={!!remote.busy || remote.scanning}
+        className="min-w-0 space-y-3"
+      >
+        <section className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
+          <h3 className="mb-3 flex items-center gap-2 font-semibold">
+            <FiMonitor className="text-teal-300" />
+            HDMI-bemenetek
+          </h3>
+          <div className="grid grid-cols-3 gap-2">
+            {info.inputs?.map((i) => (
+              <button
+                key={i.id}
+                title={i.name}
+                className={btn + " px-1"}
+                onClick={() => run({ kind: "input", value: i.id })}
+              >
+                HDMI {i.id.slice(-1)}
+              </button>
+            ))}
+          </div>
+          {!info.inputs?.length && (
+            <p className="text-sm text-slate-400">Nincs elérhető bemenet.</p>
+          )}
         </section>
       </fieldset>
     </div>
