@@ -62,7 +62,14 @@ export default function App() {
     return () => window.removeEventListener("open-download", jump);
   }, []);
   const [bell, setBell] = useState<HTMLDivElement | null>(null);
-  const [tab, open] = useState(0);
+  const [tab, open] = useState(() => {
+    const saved = sessionStorage.getItem("hc.activePage");
+    const index = pages.findIndex(([label]) => label === saved);
+    return index < 0 || (index === 3 && !capabilities.microphone) ? 0 : index;
+  });
+  useEffect(() => {
+    sessionStorage.setItem("hc.activePage", pages[tab][0]);
+  }, [tab]);
   const [room, setRoom] = useState(() => localStorage.room || "");
   function rename(value: string) {
     localStorage.room = value;
