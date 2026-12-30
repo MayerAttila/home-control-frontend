@@ -348,7 +348,7 @@ function Cast({ job, close }: { job: Job; close: () => void }) {
     const sleep = (ms: number) =>
       new Promise((resolve) => setTimeout(resolve, ms));
     async function launch() {
-      if (!device) throw Error("Válassz tévét a Távirányító oldalon.");
+      if (!device) throw Error("Válassz tévét a TV oldalon.");
       sid.current = "";
       current.current = film.id;
       const next = await following(film);

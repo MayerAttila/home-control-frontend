@@ -211,7 +211,7 @@ function Transfers({ data, open }: { data: DownloadState; open: Open }) {
   return (
     <section className={box}>
       <button
-        onClick={() => open(4)}
+        onClick={() => open(3)}
         className="mb-3 flex w-full items-center gap-2 font-semibold hover:text-teal-200"
       >
         <FiDownload className="text-teal-300" />
@@ -221,7 +221,7 @@ function Transfers({ data, open }: { data: DownloadState; open: Open }) {
       {data.error || data.mode === "offline" || !rows.length ? (
         <button
           className={muted + " text-left hover:text-teal-200"}
-          onClick={() => open(4)}
+          onClick={() => open(3)}
         >
           {data.error ||
             (data.mode === "offline"
@@ -236,7 +236,7 @@ function Transfers({ data, open }: { data: DownloadState; open: Open }) {
           </div>
           {rows.slice(0, 3).map((i) => (
             <button
-              onClick={() => open(4)}
+              onClick={() => open(3)}
               key={i.hash}
               className="w-full py-2 text-sm"
             >
@@ -260,7 +260,14 @@ function Transfers({ data, open }: { data: DownloadState; open: Open }) {
   );
 }
 function Premieres({ open }: { open: Open }) {
-  const { events, today, note: problem, loading, count } = useReleases();
+  const {
+    openSaved,
+    events,
+    today,
+    note: problem,
+    loading,
+    count,
+  } = useReleases();
   const rows = events
     .filter((e) => e.air && e.date >= today)
     .slice(0, 4)
@@ -277,7 +284,7 @@ function Premieres({ open }: { open: Open }) {
   return (
     <section className={box}>
       <button
-        onClick={() => open(7)}
+        onClick={count ? openSaved : () => open(4)}
         className="mb-3 flex w-full items-center gap-2 font-semibold hover:text-teal-200"
       >
         <FiCalendar className="text-teal-300" />
@@ -303,7 +310,7 @@ function Premieres({ open }: { open: Open }) {
       {note && (
         <button
           className={muted + " text-left hover:text-teal-200"}
-          onClick={() => open(5)}
+          onClick={() => open(4)}
         >
           {note}
         </button>

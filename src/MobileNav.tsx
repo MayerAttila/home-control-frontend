@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FiMoreHorizontal, FiX } from "react-icons/fi";
 import type { IconType } from "react-icons";
-import { capabilities } from "./platform";
 export function MobileNav({
   pages,
   tab,
@@ -32,7 +31,7 @@ export function MobileNav({
     setMore(false);
     window.scrollTo(0, 0);
   }, [tab]);
-  const primary = [0, 1, 2, 5];
+  const primary = [0, 1, 2, 4];
   function item(i: number) {
     const [label, Icon] = pages[i];
     return (
@@ -47,9 +46,9 @@ export function MobileNav({
         }}
       >
         <Icon className="size-[21px]" />
-        {(
-          { 0: "Otthon", 1: "Tévé", 5: "Felfedezés" } as Record<number, string>
-        )[i] || label}
+        {({ 0: "Otthon", 1: "TV", 4: "Felfedezés" } as Record<number, string>)[
+          i
+        ] || label}
       </button>
     );
   }
@@ -63,12 +62,9 @@ export function MobileNav({
       {more && (
         <div
           id="more-pages"
-          className={
-            "grid gap-1 border-b border-white/10 py-2 " +
-            (capabilities.microphone ? "grid-cols-3" : "grid-cols-4")
-          }
+          className="grid gap-1 border-b border-white/10 py-2 grid-cols-3"
         >
-          {[4, 7, 6, ...(capabilities.microphone ? [3] : []), 8].map(item)}
+          {[3, 5, 6].map(item)}
         </div>
       )}
       <div className="grid grid-cols-5 gap-1">

@@ -23,11 +23,11 @@ import { useService } from "../../ServerState";
 import { preview } from "../../platform";
 
 const kinds = {
-  enabled: ["Új megjelenés", FiCalendar, 7],
+  enabled: ["Új megjelenés", FiCalendar, 4],
   available: ["Elérhető a médiatárban", FiFilm, 2],
-  downloads: ["Letöltés kész", FiDownload, 4],
-  service: ["Nem elérhető", FiServer, 6],
-  storage: ["Kevés a szabad hely", FiHardDrive, 6],
+  downloads: ["Letöltés kész", FiDownload, 3],
+  service: ["Nem elérhető", FiServer, 5],
+  storage: ["Kevés a szabad hely", FiHardDrive, 5],
 } as const;
 type Signal = { kind: string; id: string; active: boolean; title?: string };
 function useSignals() {
@@ -125,7 +125,8 @@ export function Inbox({
   open: (tab: number) => void;
 }) {
   useSignals();
-  const { owner, inbox, alerts, notify, note, move, loading } = useReleases();
+  const { owner, inbox, alerts, notify, note, openSaved, loading } =
+    useReleases();
   const dialog = useRef<HTMLDialogElement>(null);
   const [onlyUnread, filter] = useState(false);
   const rows: Notice[] = inbox || alerts;
@@ -174,7 +175,7 @@ export function Inbox({
             <button
               className={action}
               aria-label="Értesítési beállítások"
-              onClick={() => go(8)}
+              onClick={() => go(6)}
             >
               <FiSettings />
             </button>
@@ -220,7 +221,11 @@ export function Inbox({
                   className="flex min-w-0 flex-1 items-center gap-3 py-4 text-left"
                   onClick={() => {
                     if (!a.read) mark([a.key]);
-                    if (a.kind === "enabled") move(a.day.slice(0, 7));
+                    if (a.kind === "enabled") {
+                      dialog.current?.close();
+                      openSaved();
+                      return;
+                    }
                     go(
                       a.kind === "storage" && a.title === "Médiatár" ? 2 : tab,
                     );

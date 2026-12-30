@@ -153,12 +153,12 @@ try {
   await button("Szerver").click();
   await page.getByText("CPU", { exact: true }).waitFor();
   assert.ok(calls.includes("/api/v1/monitor/status"));
-  await button("Távirányító").click();
+  await button("TV").click();
   await page.locator("#tv-list").selectOption("fixture");
   await button("Hangosítás").click();
   await page.waitForTimeout(100);
   assert.ok(calls.includes("up"));
-  await button("Média").click();
+  await button("Médiatár").click();
   assert.equal(await button("Mappa").count(), 0);
   const chooser = page.waitForEvent("filechooser");
   await page.locator("#library-import").click();

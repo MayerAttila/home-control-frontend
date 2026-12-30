@@ -5,7 +5,6 @@ import { SessionButton } from "./SessionGate";
 import { preview, capabilities } from "./platform";
 import { ServerState } from "./ServerState";
 import { Releases } from "./features/calendar/Releases";
-import { Calendar } from "./features/calendar/Calendar";
 import { PlaybackProvider } from "./features/media/Playback";
 import { Wishlist } from "./features/discover/Wishlist";
 import { Server } from "./features/server/Server";
@@ -13,12 +12,11 @@ import { Discover } from "./features/discover/Discover";
 import { Downloads, type DownloadState } from "./features/downloads/Downloads";
 import { ImportStatus } from "./features/media/ImportStatus";
 import { Library } from "./features/media/MediaLibrary";
-import { Media } from "./features/media/Media";
+import { JellyfinLink } from "./features/media/Media";
 import { useTelevision } from "./features/television/useTelevision";
 import { useState, useEffect } from "react";
 import {
   FiSettings,
-  FiCalendar,
   FiServer,
   FiCompass,
   FiDownload,
@@ -28,23 +26,18 @@ import {
   FiTv,
   FiPlayCircle,
   FiMic,
-  FiMicOff,
 } from "react-icons/fi";
 import { platform } from "./platform";
 import Tv from "./features/television/Tv";
-import { RoomField } from "./features/settings/RoomField";
-import { MicrophonePanel } from "./features/microphone/MicrophonePanel";
 import { useMicrophone } from "./features/microphone/useMicrophone";
 import { Dashboard } from "./Dashboard";
 const pages = [
   ["Áttekintés", FiGrid],
-  ["Távirányító", FiTv],
-  ["Média", FiPlayCircle],
-  ["Mikrofon", FiMic],
+  ["TV", FiTv],
+  ["Médiatár", FiPlayCircle],
   ["Letöltések", FiDownload],
   ["Felfedezés", FiCompass],
   ["Szerver", FiServer],
-  ["Naptár", FiCalendar],
   ["Beállítások", FiSettings],
 ] as const;
 export default function App() {
@@ -57,7 +50,7 @@ export default function App() {
   useEffect(() => {
     const jump = (e: Event) => {
       focusJob((e as CustomEvent<string>).detail);
-      open(4);
+      open(3);
     };
     window.addEventListener("open-download", jump);
     return () => window.removeEventListener("open-download", jump);
@@ -66,12 +59,21 @@ export default function App() {
   const [bell, setBell] = useState<HTMLDivElement | null>(null);
   const [tab, open] = useState(() => {
     const saved = sessionStorage.getItem("hc.activePage");
+    if (saved === "Távirányító") return 1;
+    if (saved === "Média") return 2;
+    if (saved === "Mikrofon") return 6;
+    if (saved === "Naptár") return 4;
     const index = pages.findIndex(([label]) => label === saved);
-    return index < 0 || (index === 3 && !capabilities.microphone) ? 0 : index;
+    return index < 0 ? 0 : index;
   });
   useEffect(() => {
     sessionStorage.setItem("hc.activePage", pages[tab][0]);
   }, [tab]);
+  const [savedRequest, showSaved] = useState(0);
+  function openSaved() {
+    showSaved((x) => x + 1);
+    open(4);
+  }
   const [room, setRoom] = useState(() => localStorage.room || "");
   function rename(value: string) {
     localStorage.room = value;
@@ -130,7 +132,6 @@ export default function App() {
                 {pages.map(([label, Icon], i) => (
                   <button
                     key={i}
-                    disabled={i === 3 && !capabilities.microphone}
                     aria-pressed={tab === i}
                     className="flex flex-col items-center gap-2 rounded-xl py-3 text-[10px] sm:text-xs font-medium text-slate-400 hover:bg-white/5 aria-pressed:bg-teal-300/10 aria-pressed:text-teal-200 md:flex-row md:gap-4 md:overflow-hidden md:px-3.5 md:text-sm"
                     onClick={(event) => {
@@ -145,21 +146,6 @@ export default function App() {
               </nav>
               {capabilities.desktop && (
                 <div className="mt-auto hidden space-y-1 pt-5 text-sm text-slate-400 md:block">
-                  <p
-                    className={
-                      "flex items-center gap-4 px-3.5 py-3 " +
-                      (mic.active ? "text-teal-300" : "")
-                    }
-                  >
-                    {mic.active ? (
-                      <FiMic className="size-5 shrink-0" />
-                    ) : (
-                      <FiMicOff className="size-5 shrink-0" />
-                    )}
-                    <span className="rail-label">
-                      {mic.active ? "Mikrofon aktív" : "Mikrofon ki"}
-                    </span>
-                  </p>
                   <button
                     className="flex w-full items-center gap-4 overflow-hidden rounded-xl px-3.5 py-3 hover:bg-white/5 hover:text-white"
                     onClick={() => {
@@ -184,26 +170,34 @@ export default function App() {
               </p>
             )}
             <div className="contents">
-              <Releases open={() => open(7)}>
+              <Releases open={openSaved}>
+                {mic.active && tab !== 6 && (
+                  <button
+                    className="mb-4 flex items-center gap-2 rounded-xl bg-teal-300/10 px-4 py-2 text-teal-200"
+                    onClick={mic.stop}
+                  >
+                    <FiMic /> Mikrofon aktív · Leállítás
+                  </button>
+                )}
                 <Inbox target={bell} open={open} />
                 <ImportStatus />
-                {tab === 8 && (
+                {tab === 6 && (
                   <Settings
+                    mic={mic}
                     open={open}
                     remote={remote}
                     room={room}
                     rename={rename}
                   />
                 )}
-                {tab === 7 && <Calendar discover={() => open(5)} />}
                 <Wishlist open={() => open(2)} />
-                {tab === 6 && <Server />}
-                <Discover visible={tab === 5} />
-                <div hidden={tab !== 4}>
+                {tab === 5 && <Server />}
+                <Discover savedRequest={savedRequest} visible={tab === 4} />
+                <div hidden={tab !== 3}>
                   <Downloads
                     focus={focus}
-                    page={tab === 4}
-                    visible={tab === 4 || tab === 0}
+                    page={tab === 3}
+                    visible={tab === 3 || tab === 0}
                     overview={updateDownloads}
                   />
                 </div>
@@ -211,7 +205,6 @@ export default function App() {
                   <Dashboard
                     downloads={downloads}
                     remote={remote}
-                    mic={mic}
                     open={open}
                     visible={tab === 0}
                   />
@@ -221,21 +214,7 @@ export default function App() {
                 </div>
                 <div hidden={tab !== 2}>
                   <Library visible={tab === 2} />
-                  {capabilities.mirrorScreen && (
-                    <>
-                      <h2 className="mt-8 text-xl font-semibold">
-                        Megosztás és tükrözés
-                      </h2>
-                      <Media
-                        selected={remote.selected}
-                        openTv={() => open(1)}
-                      />
-                    </>
-                  )}
-                </div>
-                <div hidden={tab !== 3} className="mx-auto max-w-2xl">
-                  <RoomField room={room} rename={rename} />
-                  <MicrophonePanel {...mic} />
+                  {capabilities.desktop && <JellyfinLink />}
                 </div>
               </Releases>
             </div>

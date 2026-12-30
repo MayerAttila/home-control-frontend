@@ -4,7 +4,6 @@ import { Weather } from "./components/Weather";
 import { useState } from "react";
 import {
   FiTv,
-  FiMic,
   FiStar,
   FiSliders,
   FiPower,
@@ -20,7 +19,6 @@ import { SiJellyfin, SiNetflix } from "react-icons/si";
 import { Landscape } from "./components/ui/Landscape";
 import { useDashboard } from "./features/television/useDashboard";
 import type { useTelevision } from "./features/television/useTelevision";
-import type { useMicrophone } from "./features/microphone/useMicrophone";
 import type { Device } from "./services/desktop";
 
 const icon = "rounded-xl p-2 text-slate-400 hover:bg-white/10 hover:text-white";
@@ -36,13 +34,11 @@ const apps: Record<string, string> = {
 export function Dashboard({
   remote,
   downloads,
-  mic,
   open,
   visible,
 }: {
   downloads: DownloadState;
   remote: ReturnType<typeof useTelevision>;
-  mic: ReturnType<typeof useMicrophone>;
   open: (tab: number) => void;
   visible: boolean;
 }) {
@@ -90,18 +86,6 @@ export function Dashboard({
           : "Nem elérhető",
       detail: "Helyi médiaszerver",
       tab: 2,
-      device: undefined,
-    },
-    {
-      id: "mic",
-      name: "Mikrofon",
-      Icon: FiMic,
-      online: mic.active,
-      status: mic.active ? "Aktív" : "Kikapcsolva",
-      detail:
-        mic.inputs.find((d) => d.deviceId === mic.id)?.label ||
-        "Alapértelmezett bemenet",
-      tab: 3,
       device: undefined,
     },
   ].map((i) => ({
@@ -185,16 +169,16 @@ export function Dashboard({
             </button>
           ))}
         </div>
-        {(busy || result.error || result.message || mic.error) && (
+        {(busy || result.error || result.message) && (
           <p role="status" className="rounded-xl bg-slate-800 p-3 text-sm">
             {busy
               ? busy === "jellyfin"
                 ? "Jellyfin indítása és automatikus csatlakozás…"
                 : "Parancs folyamatban…"
-              : result.error || result.message || mic.error}
+              : result.error || result.message}
           </p>
         )}
-        <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(320px,1fr))]">
           {shown.map(
             ({
               id,
@@ -224,9 +208,7 @@ export function Dashboard({
                         "mr-2 rounded-2xl p-3 text-xl " +
                         (id === "server"
                           ? "bg-violet-400/15 text-violet-300"
-                          : id === "mic"
-                            ? "bg-sky-400/15 text-sky-300"
-                            : "bg-teal-300/10 text-teal-300")
+                          : "bg-teal-300/10 text-teal-300")
                       }
                     >
                       <Icon />
@@ -401,21 +383,13 @@ export function Dashboard({
                         </>
                       )}
                     </fieldset>
-                  ) : id === "server" ? (
+                  ) : (
                     <button
                       className={pill + " flex items-center gap-2"}
                       onClick={() => open(2)}
                     >
                       <FiCast />
                       Médiavezérlés
-                    </button>
-                  ) : (
-                    <button
-                      className={pill}
-                      disabled={mic.busy}
-                      onClick={() => (mic.active ? mic.stop() : mic.start())}
-                    >
-                      {mic.active ? "Leállítás" : "Mikrofon indítása"}
                     </button>
                   )}
                 </article>

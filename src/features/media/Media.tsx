@@ -1,16 +1,39 @@
 import { useEffect, useState } from "react";
 import { FiCast, FiFolder, FiMonitor, FiSquare } from "react-icons/fi";
 import { desktop, type Device, type MediaResult } from "../../services/desktop";
-export function Media({
+export function JellyfinLink() {
+  const [library, setLibrary] = useState("");
+  return (
+    <div className="mt-4">
+      <button
+        id="open-jellyfin"
+        className="w-full cursor-pointer rounded-xl bg-teal-300 p-3 font-semibold text-slate-950"
+        onClick={async () => {
+          try {
+            const reply = await desktop.media("jellyfin");
+            setLibrary(reply.error || reply.message || "");
+          } catch {
+            setLibrary("A Jellyfin nem érhető el.");
+          }
+        }}
+      >
+        Jellyfin médiatár megnyitása
+      </button>
+      <p role="status" className="mt-1 text-sm text-slate-300">
+        {library}
+      </p>
+    </div>
+  );
+}
+export function TvSharing({
   selected,
-  openTv,
+  mode,
 }: {
   selected?: Device;
-  openTv: () => void;
+  mode: number;
 }) {
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<MediaResult>({});
-  const [library, setLibrary] = useState("");
   const [note, setNote] = useState("");
   const [target, setTarget] = useState("");
   useEffect(() => {
@@ -48,27 +71,8 @@ export function Media({
     }
   }
   return (
-    <section className="mt-5 space-y-4">
-      <div>
-        <button
-          id="open-jellyfin"
-          className="w-full cursor-pointer rounded-xl bg-teal-300 p-3 font-semibold text-slate-950"
-          onClick={async () => {
-            try {
-              const reply = await desktop.media("jellyfin");
-              setLibrary(reply.error || reply.message || "");
-            } catch {
-              setLibrary("A Jellyfin nem érhető el.");
-            }
-          }}
-        >
-          Jellyfin médiatár megnyitása
-        </button>
-        <p role="status" className="mt-1 text-sm text-slate-300">
-          {library}
-        </p>
-      </div>
-      <article className="rounded-2xl bg-slate-800 p-5">
+    <section hidden={mode === 0} className="mt-4">
+      <article hidden={mode !== 2} className="rounded-2xl bg-slate-800 p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <FiCast className="text-teal-300" />
           Médiafájl küldése
@@ -77,11 +81,6 @@ export function Media({
           <span className="truncate">
             {state.active ? target : selected?.name || "Nincs kiválasztott TV"}
           </span>
-          {!state.active && (
-            <button className="cursor-pointer text-teal-300" onClick={openTv}>
-              {selected ? "Módosítás" : "TV kiválasztása"}
-            </button>
-          )}
         </div>
         <p className="mb-4 text-sm text-slate-300">
           {state.active
@@ -110,16 +109,24 @@ export function Media({
               : "MP4, WebM, MP3, WAV, M4A, JPG, PNG, WebP")}
         </p>
       </article>
-      <article className="rounded-2xl border border-slate-700 p-5">
+      <article
+        hidden={mode !== 1}
+        className="rounded-2xl border border-slate-700 p-5"
+      >
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <FiMonitor className="text-teal-300" />
           Képernyőtükrözés
         </h2>
         <p className="my-3 text-sm text-slate-300">
           A teljes képernyő és a rendszerhang megosztásához válassz vezeték
-          nélküli kijelzőt a Windowsban. A kapcsolatot a Windows paneljén tudod
-          bontani.
+          nélküli kijelzőt a Windowsban. Az aktív Miracast-kapcsolatot az alábbi
+          gombbal tudod bontani.
         </p>
+        {state.active && (
+          <p className="mb-3 text-amber-200">
+            A tükrözéshez előbb állítsd le a fájlmegosztást a Fájlküldés fülön.
+          </p>
+        )}
         <button
           disabled={busy || state.active}
           onClick={() => send("screen")}

@@ -38,7 +38,13 @@ type Reply = {
 };
 const load = (payload: object) =>
   request("discover", payload) as Promise<Reply>;
-export function Discover({ visible }: { visible: boolean }) {
+export function Discover({
+  visible,
+  savedRequest,
+}: {
+  visible: boolean;
+  savedRequest: number;
+}) {
   const [managed, setManaged] = useState(!capabilities.desktop);
   const [configured, configure] = useState(false),
     [revision, reload] = useState(0);
@@ -55,6 +61,14 @@ export function Discover({ visible }: { visible: boolean }) {
     [detail, open] = useState<Card>(),
     [error, warn] = useState(""),
     [message, tell] = useState("");
+  useEffect(() => {
+    if (savedRequest) {
+      reset();
+      filter({});
+      select("saved");
+      search("");
+    }
+  }, [savedRequest]);
   useEffect(() => {
     if (!visible) return;
     let active = true;

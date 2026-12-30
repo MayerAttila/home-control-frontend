@@ -1,3 +1,5 @@
+import { MicrophonePanel } from "../microphone/MicrophonePanel";
+import type { useMicrophone } from "../microphone/useMicrophone";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -6,6 +8,7 @@ import {
   FiChevronRight,
   FiDroplet,
   FiMonitor,
+  FiMic,
   FiRefreshCw,
   FiServer,
   FiUser,
@@ -100,7 +103,9 @@ export function Settings({
   remote,
   room,
   rename,
+  mic,
 }: {
+  mic: ReturnType<typeof useMicrophone>;
   open: (i: number) => void;
   remote: ReturnType<typeof useTelevision>;
   room: string;
@@ -328,7 +333,7 @@ export function Settings({
               ))}
             </select>
             <button className={link} onClick={() => open(1)}>
-              Távirányító
+              TV
               <FiChevronRight />
             </button>
             {!preview && !capabilities.desktop && (
@@ -338,6 +343,11 @@ export function Settings({
               </div>
             )}
           </Card>
+          {capabilities.microphone && (
+            <Card title="Mikrofon" icon={<FiMic />}>
+              <MicrophonePanel {...mic} />
+            </Card>
+          )}
           <Card title="Szolgáltatások" icon={<FiServer />}>
             {data?.server?.services.map((s) => (
               <div
@@ -363,7 +373,7 @@ export function Settings({
               )
             )}
             <div className="mt-2 flex items-center justify-between">
-              <button className={link} onClick={() => open(6)}>
+              <button className={link} onClick={() => open(5)}>
                 Szerver állapota
                 <FiChevronRight />
               </button>

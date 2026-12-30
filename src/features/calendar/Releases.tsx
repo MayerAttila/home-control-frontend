@@ -69,6 +69,7 @@ const empty: State = {
   note: "",
 };
 type Model = State & {
+  openSaved: () => void;
   month: string;
   move: (month: string) => void;
   count: number;
@@ -248,6 +249,7 @@ export function Releases({
     <Context.Provider
       value={{
         ...state,
+        openSaved: open,
         month,
         move,
         count: state.cards.length,

@@ -104,18 +104,17 @@ try {
     await inbox.getByText("Még nincs értesítés.").waitFor({ timeout: 3000 });
     await page.keyboard.press("Escape");
     for (const name of [
-      "Távirányító",
-      "Média",
+      "TV",
+      "Médiatár",
       "Letöltések",
       "Felfedezés",
       "Szerver",
-      "Naptár",
       "Beállítások",
       "Áttekintés",
     ]) {
       if (
         width < 768 &&
-        ["Letöltések", "Szerver", "Naptár", "Beállítások"].includes(name)
+        ["Letöltések", "Szerver", "Beállítások"].includes(name)
       )
         await page
           .getByRole("button", { name: "Továbbiak", exact: true })
@@ -124,7 +123,7 @@ try {
         .getByRole("navigation")
         .getByRole("button", { name, exact: true })
         .click({ timeout: 3000 });
-      if (name === "Média")
+      if (name === "Médiatár")
         assert.equal(await page.getByText("Megosztás és tükrözés").count(), 0);
       if (name === "Szerver")
         await page.getByText("CPU", { exact: true }).waitFor({ timeout: 3000 });
