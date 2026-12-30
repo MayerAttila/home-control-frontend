@@ -105,7 +105,7 @@ export default function App() {
                   <FiHome className="size-9 shrink-0 rounded-xl bg-teal-300 p-2 text-slate-950" />
                   <span className="rail-label">Home Control</span>
                 </div>
-                <div ref={setBell} className="ml-auto md:ml-0 md:w-full" />
+                <div ref={setBell} className="ml-auto md:hidden" />
                 <SessionButton />
                 {capabilities.desktop && (
                   <button
@@ -125,15 +125,20 @@ export default function App() {
               )}
               <nav
                 className={
-                  (capabilities.desktop ? "grid" : "hidden md:grid") +
-                  " mt-3 grid-cols-3 sm:grid-cols-5 gap-1 md:grid-cols-1 md:gap-2"
+                  (capabilities.desktop ? "grid" : "hidden md:flex") +
+                  " mt-3 grid-cols-3 sm:grid-cols-5 gap-1 md:flex md:flex-1 md:flex-col md:gap-2 md:[&>button]:shrink-0"
                 }
               >
                 {pages.map(([label, Icon], i) => (
                   <button
                     key={i}
                     aria-pressed={tab === i}
-                    className="flex flex-col items-center gap-2 rounded-xl py-3 text-[10px] sm:text-xs font-medium text-slate-400 hover:bg-white/5 aria-pressed:bg-teal-300/10 aria-pressed:text-teal-200 md:flex-row md:gap-4 md:overflow-hidden md:px-3.5 md:text-sm"
+                    className={
+                      (Icon === FiSettings
+                        ? "md:mt-auto md:border-t md:border-white/10 "
+                        : "") +
+                      "flex flex-col items-center gap-2 rounded-xl py-3 text-[10px] sm:text-xs font-medium text-slate-400 hover:bg-white/5 aria-pressed:bg-teal-300/10 aria-pressed:text-teal-200 md:flex-row md:gap-4 md:overflow-hidden md:px-3.5 md:text-sm"
+                    }
                     onClick={(event) => {
                       if (event.detail > 0) dismissRail(true);
                       open(i);
@@ -145,7 +150,7 @@ export default function App() {
                 ))}
               </nav>
               {capabilities.desktop && (
-                <div className="mt-auto hidden space-y-1 pt-5 text-sm text-slate-400 md:block">
+                <div className="hidden pt-1 text-sm text-slate-400 md:block">
                   <button
                     className="flex w-full items-center gap-4 overflow-hidden rounded-xl px-3.5 py-3 hover:bg-white/5 hover:text-white"
                     onClick={() => {
@@ -179,42 +184,44 @@ export default function App() {
                     <FiMic /> Mikrofon aktív · Leállítás
                   </button>
                 )}
-                <Inbox target={bell} open={open} />
                 <ImportStatus />
-                {tab === 6 && (
-                  <Settings
-                    mic={mic}
-                    open={open}
-                    remote={remote}
-                    room={room}
-                    rename={rename}
-                  />
-                )}
                 <Wishlist open={() => open(2)} />
-                {tab === 5 && <Server />}
-                <Discover savedRequest={savedRequest} visible={tab === 4} />
-                <div hidden={tab !== 3}>
-                  <Downloads
-                    focus={focus}
-                    page={tab === 3}
-                    visible={tab === 3 || tab === 0}
-                    overview={updateDownloads}
-                  />
-                </div>
-                <div hidden={tab !== 0}>
-                  <Dashboard
-                    downloads={downloads}
-                    remote={remote}
-                    open={open}
-                    visible={tab === 0}
-                  />
-                </div>
-                <div hidden={tab !== 1}>
-                  <Tv remote={remote} visible={tab === 1} />
-                </div>
-                <div hidden={tab !== 2}>
-                  <Library visible={tab === 2} />
-                  {capabilities.desktop && <JellyfinLink />}
+                <div className="relative">
+                  <Inbox target={bell} open={open} inset={tab === 0} />
+                  {tab === 6 && (
+                    <Settings
+                      mic={mic}
+                      open={open}
+                      remote={remote}
+                      room={room}
+                      rename={rename}
+                    />
+                  )}
+                  {tab === 5 && <Server />}
+                  <Discover savedRequest={savedRequest} visible={tab === 4} />
+                  <div hidden={tab !== 3}>
+                    <Downloads
+                      focus={focus}
+                      page={tab === 3}
+                      visible={tab === 3 || tab === 0}
+                      overview={updateDownloads}
+                    />
+                  </div>
+                  <div hidden={tab !== 0}>
+                    <Dashboard
+                      downloads={downloads}
+                      remote={remote}
+                      open={open}
+                      visible={tab === 0}
+                    />
+                  </div>
+                  <div hidden={tab !== 1}>
+                    <Tv remote={remote} visible={tab === 1} />
+                  </div>
+                  <div hidden={tab !== 2}>
+                    <Library visible={tab === 2} />
+                    {capabilities.desktop && <JellyfinLink />}
+                  </div>
                 </div>
               </Releases>
             </div>

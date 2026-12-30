@@ -82,6 +82,13 @@ try {
       await expectRail(false);
     }
     const bell = page.getByRole("button", { name: "Értesítések", exact: true });
+    if (width === 1280) {
+      const settings = page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Beállítások" });
+      assert.ok((await settings.boundingBox()).y > 700);
+      assert.ok((await bell.boundingBox()).x > 1150);
+    }
     await bell.click({ timeout: 3000 });
     const inbox = page.getByRole("dialog", { name: "Értesítési központ" });
     await inbox.getByText("Olvasatlan · 2").click({ timeout: 3000 });

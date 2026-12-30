@@ -333,7 +333,7 @@ export function Library({ visible }: { visible: boolean }) {
   }
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-2 md:min-h-11 md:pr-14">
         <h1 className="text-2xl font-semibold">Médiatár</h1>
         {name && (
           <div className="flex items-center gap-2 text-sm text-slate-300">

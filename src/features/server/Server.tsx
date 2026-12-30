@@ -56,7 +56,7 @@ export function Server() {
     " GiB";
   return (
     <section className="space-y-5">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between md:min-h-11 md:pr-14">
         <h1 className="flex items-center gap-3 text-2xl font-semibold">
           <FiServer className="text-teal-300" />
           Jetson
