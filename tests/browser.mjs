@@ -95,9 +95,11 @@ try {
       assert.ok(box.x + box.width > 1240 && box.y + box.height > 700);
     }
     const close = toast.getByRole("button", { name: "Értesítés bezárása" });
-    await close.click();
-    await toast.getByText("Letöltés kész").click({ timeout: 3000 });
+    assert.match(await toast.innerText(), /Még 1 értesítés/);
+    await toast.getByText("Big Buck Bunny", { exact: false }).click();
+    await toast.getByText("Letöltés kész").waitFor({ timeout: 3000 });
     assert.match(await toast.innerText(), /Sintel/);
+    assert.doesNotMatch(await toast.innerText(), /Még 1 értesítés/);
     await close.click();
     await toast.waitFor({ state: "detached", timeout: 3000 });
     for (const name of [

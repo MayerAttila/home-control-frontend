@@ -156,6 +156,7 @@ function Toast({
     }
   }
   function visit() {
+    void close();
     if (notice.kind === "enabled") return openSaved();
     open(notice.kind === "storage" && notice.title === "Médiatár" ? 2 : tab);
   }
@@ -171,6 +172,7 @@ function Toast({
     >
       <div className="min-w-0 flex-1" role="status">
         <button
+          disabled={busy}
           onClick={visit}
           className="flex w-full items-start gap-3 rounded-xl p-3 text-left hover:bg-white/5"
         >
