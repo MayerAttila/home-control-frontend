@@ -82,14 +82,21 @@ function useSignals() {
     for (const item of transfers?.items || []) {
       if (
         !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/i.test(item.hash) ||
+        ["offline", "unknown", "disk"].includes(item.flow?.stage || "") ||
         /checking|error|missingFiles|unknown|moving/i.test(item.state)
       )
         continue;
       track({
         kind: "downloads",
         id: item.hash.toLowerCase(),
-        active: item.progress >= 1,
-        title: item.name.slice(0, 200),
+        active:
+          item.flow && item.flow.stage !== "unmanaged"
+            ? item.flow.stage === "ready"
+            : item.progress >= 1,
+        title: (
+          (item.flow?.stage === "ready" ? "Nézhető a Jellyfinben · " : "") +
+          item.name
+        ).slice(0, 200),
       });
     }
     for (let i = 0; i < changes.length; i += 100) {

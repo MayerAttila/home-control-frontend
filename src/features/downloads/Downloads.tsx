@@ -16,7 +16,8 @@ import {
   FiRefreshCw,
   FiLogOut,
 } from "react-icons/fi";
-export type Item = {
+import { TransferDetails, attention, type Details } from "./TransferDetails";
+export type Item = Details & {
   hash: string;
   name: string;
   state: string;
@@ -156,6 +157,7 @@ export function Downloads({
     },
     refetchInterval: (q) =>
       q.state.data?.offline ? false : visible ? 5000 : 30000,
+    refetchIntervalInBackground: true,
     staleTime: 0,
   });
   useEffect(() => {
@@ -175,9 +177,27 @@ export function Downloads({
   useEffect(() => {
     overview({ mode, items, error });
   }, [mode, items, error, overview]);
+  const matched = items.some((i) => i.hash === focus);
+  useEffect(() => {
+    if (page && matched) {
+      setFilter("Mind");
+      setQuery("");
+      const frame = requestAnimationFrame(() =>
+        document
+          .getElementById("transfer-" + focus)
+          ?.scrollIntoView({ block: "center" }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [focus, page, matched]);
   const rows = items.filter(
     (i) =>
-      (filter === "Mind" || phase(i) === filter) &&
+      (filter === "Mind" ||
+        phase(i) === filter ||
+        (filter === "Nézhető" && i.flow?.stage === "ready") ||
+        (filter === "Feldolgozás" &&
+          ["processing", "scanning"].includes(i.flow?.stage || "")) ||
+        (filter === "Hiba" && attention(i))) &&
       i.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
@@ -358,7 +378,15 @@ export function Downloads({
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            {["Mind", "Letöltés", "Seed", "Szünetel"].map((t) => (
+            {[
+              "Mind",
+              "Letöltés",
+              "Feldolgozás",
+              "Nézhető",
+              "Seed",
+              "Szünetel",
+              "Hiba",
+            ].map((t) => (
               <button
                 key={t}
                 aria-pressed={filter === t}
@@ -387,11 +415,18 @@ export function Downloads({
               </p>
             )}
             {rows.map((i) => {
-              const folder = i.save_path.replace("/data/downloads/home-control/", "/data/"),
+              const folder = i.save_path.replace(
+                  "/data/downloads/home-control/",
+                  "/data/",
+                ),
                 series = folder.startsWith("/data/series"),
                 Icon = series ? FiMonitor : FiFilm;
               return (
-                <article key={i.hash} className="flex items-center gap-4 py-5">
+                <article
+                  id={"transfer-" + i.hash}
+                  key={i.hash}
+                  className="flex items-center gap-4 py-5"
+                >
                   <Icon className="hidden size-10 shrink-0 rounded-xl bg-slate-800 p-2.5 text-slate-300 sm:block" />
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-2">
@@ -427,6 +462,11 @@ export function Downloads({
                         ↓ {bytes(i.dlspeed)}/s　↑ {bytes(i.upspeed)}/s
                       </span>
                     </div>
+                    <TransferDetails
+                      item={i}
+                      format={bytes}
+                      refresh={() => void transfers.refetch()}
+                    />
                   </div>
                   <button
                     className="rounded-xl bg-slate-700/60 p-3 hover:bg-slate-700"
