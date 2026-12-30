@@ -144,14 +144,14 @@ export function Inbox({
           <button
             aria-label="Értesítések"
             aria-haspopup="dialog"
-            className="relative flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 md:w-full md:justify-start md:px-4"
+            className="relative flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 md:w-full md:justify-start md:gap-4 md:overflow-hidden md:px-3.5"
             onClick={() => dialog.current?.showModal()}
           >
-            <FiBell className="size-5" />
-            <span className="hidden md:inline">Értesítések</span>
+            <FiBell className="size-5 shrink-0" />
+            <span className="rail-label hidden md:inline">Értesítések</span>
             {!!unread.length && (
               <span
-                className="absolute right-0 top-0 min-w-5 rounded-full bg-teal-300 px-1 text-center text-xs font-bold leading-5 text-slate-950 md:static md:ml-auto"
+                className="absolute right-0 top-0 min-w-5 rounded-full bg-teal-300 px-1 text-center text-xs font-bold leading-5 text-slate-950 md:group-hover/rail:static md:group-has-[:focus-visible]/rail:static md:ml-auto"
                 aria-live="polite"
               >
                 {unread.length}

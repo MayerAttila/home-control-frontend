@@ -28,6 +28,7 @@ import {
   FiTv,
   FiPlayCircle,
   FiMic,
+  FiMicOff,
 } from "react-icons/fi";
 import { platform } from "./platform";
 import Tv from "./features/television/Tv";
@@ -90,65 +91,81 @@ export default function App() {
           data-web={!capabilities.desktop || undefined}
           className="mx-auto max-w-[1320px] text-[15px] md:flex [&_button:enabled]:cursor-pointer [&_button:disabled]:opacity-50 [&_button]:transition-colors"
         >
-          <aside className="border-white/10 bg-[#101825] p-4 md:sticky md:overflow-y-auto md:top-0 md:flex md:h-screen md:w-52 md:shrink-0 md:flex-col md:border-r md:py-7">
-            <header className="flex items-center gap-2 font-semibold md:flex-wrap md:mb-1">
-              <FiHome className="size-9 rounded-xl bg-teal-300 p-2 text-slate-950" />{" "}
-              Home Control
-              <div ref={setBell} className="ml-auto md:order-last md:w-full" />
-              <SessionButton />
-              {capabilities.desktop && (
-                <button
-                  className="ml-auto md:hidden"
-                  aria-label="Kilépés"
-                  onClick={() => {
-                    mic.stop();
-                    platform.quit();
-                  }}
-                >
-                  <FiPower />
-                </button>
+          <div className="contents md:sticky md:top-0 md:z-30 md:block md:h-dvh md:w-18 md:shrink-0">
+            <aside className="group/rail border-white/10 bg-[#101825] p-4 md:flex md:h-full md:w-18 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:border-r md:px-3 md:py-5 md:transition-[width,box-shadow] md:duration-200 md:ease-out md:hover:w-56 md:hover:shadow-2xl md:has-[:focus-visible]:w-56 md:has-[:focus-visible]:shadow-2xl md:[scrollbar-width:none] motion-reduce:transition-none">
+              <header className="flex items-center gap-2 font-semibold md:flex-col md:items-start md:gap-3">
+                <div className="flex items-center gap-2 md:gap-4 md:pl-1.5">
+                  <FiHome className="size-9 shrink-0 rounded-xl bg-teal-300 p-2 text-slate-950" />
+                  <span className="rail-label">Home Control</span>
+                </div>
+                <div ref={setBell} className="ml-auto md:ml-0 md:w-full" />
+                <SessionButton />
+                {capabilities.desktop && (
+                  <button
+                    className="ml-auto md:hidden"
+                    aria-label="Kilépés"
+                    onClick={() => {
+                      mic.stop();
+                      platform.quit();
+                    }}
+                  >
+                    <FiPower />
+                  </button>
+                )}
+              </header>
+              {!capabilities.desktop && (
+                <MobileNav pages={pages} tab={tab} open={open} />
               )}
-            </header>
-            {!capabilities.desktop && (
-              <MobileNav pages={pages} tab={tab} open={open} />
-            )}
-            <nav
-              className={
-                (capabilities.desktop ? "grid" : "hidden md:grid") +
-                " mt-3 grid-cols-3 sm:grid-cols-5 gap-1 md:grid-cols-1 md:gap-2"
-              }
-            >
-              {pages.map(([label, Icon], i) => (
-                <button
-                  key={i}
-                  disabled={i === 3 && !capabilities.microphone}
-                  aria-pressed={tab === i}
-                  className="flex flex-col items-center gap-2 rounded-xl py-3 text-[10px] sm:text-xs font-medium text-slate-400 hover:bg-white/5 aria-pressed:bg-teal-300/10 aria-pressed:text-teal-200 md:flex-row md:gap-3 md:px-4 md:text-sm"
-                  onClick={() => open(i)}
-                >
-                  <Icon className="size-5" />
-                  {label}
-                </button>
-              ))}
-            </nav>
-            {capabilities.desktop && (
-              <div className="mt-auto hidden space-y-4 px-3 text-sm text-slate-400 md:block">
-                <p className={mic.active ? "text-teal-300" : ""}>
-                  {mic.active ? "● Mikrofon aktív" : "○ Mikrofon ki"}
-                </p>
-                <button
-                  className="flex items-center gap-2 py-2 hover:text-white"
-                  onClick={() => {
-                    mic.stop();
-                    platform.quit();
-                  }}
-                >
-                  <FiPower />
-                  Kilépés
-                </button>
-              </div>
-            )}
-          </aside>
+              <nav
+                className={
+                  (capabilities.desktop ? "grid" : "hidden md:grid") +
+                  " mt-3 grid-cols-3 sm:grid-cols-5 gap-1 md:grid-cols-1 md:gap-2"
+                }
+              >
+                {pages.map(([label, Icon], i) => (
+                  <button
+                    key={i}
+                    disabled={i === 3 && !capabilities.microphone}
+                    aria-pressed={tab === i}
+                    className="flex flex-col items-center gap-2 rounded-xl py-3 text-[10px] sm:text-xs font-medium text-slate-400 hover:bg-white/5 aria-pressed:bg-teal-300/10 aria-pressed:text-teal-200 md:flex-row md:gap-4 md:overflow-hidden md:px-3.5 md:text-sm"
+                    onClick={() => open(i)}
+                  >
+                    <Icon className="size-5 shrink-0" />
+                    <span className="rail-label">{label}</span>
+                  </button>
+                ))}
+              </nav>
+              {capabilities.desktop && (
+                <div className="mt-auto hidden space-y-1 pt-5 text-sm text-slate-400 md:block">
+                  <p
+                    className={
+                      "flex items-center gap-4 px-3.5 py-3 " +
+                      (mic.active ? "text-teal-300" : "")
+                    }
+                  >
+                    {mic.active ? (
+                      <FiMic className="size-5 shrink-0" />
+                    ) : (
+                      <FiMicOff className="size-5 shrink-0" />
+                    )}
+                    <span className="rail-label">
+                      {mic.active ? "Mikrofon aktív" : "Mikrofon ki"}
+                    </span>
+                  </p>
+                  <button
+                    className="flex w-full items-center gap-4 overflow-hidden rounded-xl px-3.5 py-3 hover:bg-white/5 hover:text-white"
+                    onClick={() => {
+                      mic.stop();
+                      platform.quit();
+                    }}
+                  >
+                    <FiPower className="size-5 shrink-0" />
+                    <span className="rail-label">Kilépés</span>
+                  </button>
+                </div>
+              )}
+            </aside>
+          </div>
           <div className="min-w-0 flex-1 p-5 lg:p-8">
             {preview && (
               <p

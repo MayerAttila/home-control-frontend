@@ -38,6 +38,35 @@ try {
       await page.getByRole("button", { name: "Kilépés" }).count(),
       0,
     );
+    if (width === 1280) {
+      const rail = page.locator("aside").first();
+      const label = rail.locator("nav .rail-label").first();
+      const content = page.locator("main > div").last();
+      const bounds = await content.boundingBox();
+      async function expectRail(expanded) {
+        await page.waitForFunction(
+          (open) => {
+            const rail = document.querySelector("aside");
+            const label = rail.querySelector("nav .rail-label");
+            return rail.offsetWidth === (open ? 224 : 72) &&
+              getComputedStyle(label).opacity === (open ? "1" : "0");
+          },
+          expanded, { timeout: 2000 },
+        );
+        assert.equal((await content.boundingBox()).x, bounds.x);
+        assert.equal((await content.boundingBox()).width, bounds.width);
+      }
+      await expectRail(false);
+      await rail.hover();
+      await expectRail(true);
+      await label.click();
+      await page.mouse.move(600, 300);
+      await expectRail(false);
+      await page.keyboard.press("Tab");
+      await expectRail(true);
+      await page.mouse.click(600, 16);
+      await expectRail(false);
+    }
     const bell = page.getByRole("button", { name: "Értesítések", exact: true });
     await bell.click({ timeout: 3000 });
     const inbox = page.getByRole("dialog", { name: "Értesítési központ" });

@@ -50,14 +50,15 @@ export function SessionButton() {
   return (
     <>
       <button
-        className="ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-teal-300/10 text-teal-200"
+        className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-300/10 text-teal-200 md:ml-0 md:w-full md:justify-start md:gap-4 md:overflow-hidden md:rounded-xl md:px-3.5 md:text-sm"
         aria-label="Munkamenetek"
         onClick={() => {
           dialog.current?.showModal();
           void refresh().catch((e) => warn(failure(e).error));
         }}
       >
-        <FiShield className="size-5" />
+        <FiShield className="size-5 shrink-0" />
+        <span className="rail-label hidden md:inline">Munkamenetek</span>
       </button>
       <dialog
         ref={dialog}
