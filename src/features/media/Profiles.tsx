@@ -7,7 +7,28 @@ export const avatars = {
   film: FiFilm,
   music: FiMusic,
 };
-import { button } from "./library";
+import { button, request } from "./library";
+import { capabilities } from "../../platform";
+import { useState } from "react";
+
+export function QuickConnectLink() {
+  const [error, setError] = useState("");
+  if (!capabilities.desktop) return null;
+  return (
+    <div>
+      <button
+        className={button}
+        onClick={async () => {
+          const result = await request("web", { quickConnect: true });
+          setError(result.error || "");
+        }}
+      >
+        Gyorskapcsolat megnyitása a böngészőben
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}
 export type Profile = { id: string; name: string };
 export function Avatar({
   profile,
@@ -87,6 +108,7 @@ export function Profiles({
           <strong className="block text-3xl tracking-widest text-teal-200">
             {code}
           </strong>
+          <QuickConnectLink />
           <button className={button} onClick={close}>
             Mégse
           </button>

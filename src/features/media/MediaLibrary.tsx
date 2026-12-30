@@ -8,7 +8,7 @@ import {
   FiExternalLink,
   FiLogOut,
 } from "react-icons/fi";
-import { Avatar, Profiles, type Profile } from "./Profiles";
+import { Avatar, Profiles, QuickConnectLink, type Profile } from "./Profiles";
 import { Storage } from "./Storage";
 import { request, button, input, type Film, type Reply } from "./library";
 
@@ -399,6 +399,7 @@ export function Library({ visible }: { visible: boolean }) {
               <div className="text-3xl font-semibold tracking-widest text-teal-200">
                 {code}
               </div>
+              <QuickConnectLink />
               <button className={button} onClick={closePicker}>
                 Mégse
               </button>
