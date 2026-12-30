@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ReleaseJobs } from "../releases/ReleaseJobs";
 import { useEffect, useState, useRef } from "react";
 import {
+  FiExternalLink,
   FiArrowDown,
   FiArrowUp,
   FiPlus,
@@ -205,6 +206,16 @@ export function Downloads({
                   : "qBittorrent"}
           </p>
         </div>
+        {transfers.data?.seerr && !demo && (
+          <button
+            className="flex items-center gap-2 rounded-xl border border-teal-300/30 px-4 py-2 text-sm text-teal-300 hover:bg-teal-300/10"
+            disabled={busy}
+            onClick={() => run("seerr")}
+          >
+            <FiExternalLink />
+            Seerr megnyitása
+          </button>
+        )}
         {mode !== "offline" && (
           <div className="flex items-center gap-4">
             {!demo && (

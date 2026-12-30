@@ -39,8 +39,10 @@ export type MediaAction =
   | "pickFolder"
   | "storage";
 export type ReleaseAction = "jobs" | "targets" | "add" | "search" | "control";
-export type TransferAction = "list" | "connect" | "add" | "start" | "stop";
+export type TransferAction =
+  "seerr" | "list" | "connect" | "add" | "start" | "stop";
 export type TransferReply = {
+  seerr?: boolean;
   items?: Item[];
   offline?: boolean;
   error?: string;
@@ -87,6 +89,6 @@ export type ReleaseRequest =
       input: { id: string; action: "stop" | "start" | "refresh" | "clear" },
     ];
 export type TransferRequest =
-  | [action: "list" | "connect"]
+  | [action: "list" | "connect" | "seerr"]
   | [action: "add", input: { folder: string; bytes: ArrayBuffer }]
   | [action: "start" | "stop", input: { hash: string }];
