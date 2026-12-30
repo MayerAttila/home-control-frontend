@@ -10,21 +10,7 @@ import { button, input, size } from "../media/library";
 import type { Card } from "../discover/catalog";
 import { api, type Target, type Release } from "./api";
 
-function tags(name: string) {
-  const resolution = name.match(/\b(2160p|1080[pi]|720p|480p|4K)\b/i)?.[1];
-  const lang = name
-    .match(/(?:^|[. _-])(HUN|HU|ENG|MULTI|DUAL)(?=$|[. _-])/i)?.[1]
-    .toUpperCase();
-  return (
-    (resolution || "Ismeretlen felbontás") +
-    " · " +
-    (lang === "HUN" || lang === "HU"
-      ? "Magyar hang (becslés)"
-      : lang
-        ? lang + " jelölés"
-        : "Nyelv ismeretlen")
-  );
-}
+import { audio, preferred, rank, tags } from "./preferences";
 export function Versions({
   card,
   season,
@@ -85,7 +71,12 @@ export function Versions({
     ]);
     preview(!!r.demo);
     warn(r.error || t.error || "");
-    set(r.releases || []);
+    set(
+      [...(r.releases || [])].sort(
+        (a, b) =>
+          rank(a.name) - rank(b.name) || (b.seeders ?? 0) - (a.seeders ?? 0),
+      ),
+    );
     const choices = (t.targets || []).filter(
       (t) => t.id === (season == null ? "movies" : "series"),
     );
@@ -200,6 +191,22 @@ export function Versions({
                     : ""}
               </p>
             )}
+            {!!rows.length && (
+              <p
+                role="status"
+                className={
+                  rows.some((r) => preferred(r.name))
+                    ? "text-sm text-teal-300"
+                    : "text-sm text-amber-200"
+                }
+              >
+                {rows.some((r) => preferred(r.name))
+                  ? "Magyar jelölésű kiadások elöl · 1080p, majd 720p"
+                  : rows.some((r) => audio(r.name))
+                    ? "Magyar jelöléssel csak más felbontás érhető el. Válassz az alábbi kiadások közül."
+                    : "Nincs magyar hangot jelző találat. Választhatsz másik kiadást, vagy később újra kereshetsz."}
+              </p>
+            )}
             <div className="max-h-[36vh] space-y-2 overflow-auto">
               {rows.map((r) => (
                 <button
@@ -250,6 +257,13 @@ export function Versions({
                   választod ki.
                 </p>
               </>
+            )}
+            {selected && !preferred(selected.name) && (
+              <p role="alert" className="text-sm text-amber-200">
+                {!audio(selected.name)
+                  ? "A kiválasztott kiadás magyar hangsávja nem igazolt."
+                  : "A kiválasztott kiadás eltér a 720p / 1080p beállítástól."}
+              </p>
             )}
             <footer className="flex flex-wrap justify-between gap-2">
               <button className={button} disabled={busy} onClick={search}>
