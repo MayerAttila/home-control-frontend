@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import {
+  FiMonitor,
+  FiVolume2,
+  FiArrowUp,
   FiDownload,
   FiX,
   FiCheck,
@@ -10,7 +13,48 @@ import { button, input, size } from "../media/library";
 import type { Card } from "../discover/catalog";
 import { api, type Target, type Release } from "./api";
 
-import { audio, preferred, rank, tags, searchTitles } from "./preferences";
+import { audio, preferred, rank, badges, searchTitles } from "./preferences";
+function ReleaseBadges({ row }: { row: Release }) {
+  const { resolution, languages, known } = badges(row.name);
+  const chip =
+    "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold ring-1 ring-inset ";
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <span
+        className={
+          chip +
+          (known
+            ? "bg-sky-400/10 text-sky-200 ring-sky-300/20"
+            : "bg-slate-400/10 text-slate-300 ring-white/10")
+        }
+      >
+        <FiMonitor aria-hidden />
+        {resolution}
+      </span>
+      <span
+        className={
+          chip +
+          (languages.includes("Magyar")
+            ? "bg-teal-400/10 text-teal-200 ring-teal-300/20"
+            : "bg-slate-400/10 text-slate-300 ring-white/10")
+        }
+        title="A kiadás neve alapján becsült hangsávok"
+      >
+        <FiVolume2 aria-hidden />
+        {languages.join(" + ") || "Nyelv nincs megadva"}
+      </span>
+      <span className="ml-auto inline-flex items-center gap-3 text-xs tabular-nums text-slate-300">
+        <span className="font-semibold text-slate-100">
+          {row.size == null ? "Méret ismeretlen" : size(row.size)}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <FiArrowUp className="text-teal-300" aria-hidden />
+          {row.seeders ?? "?"} seeder
+        </span>
+      </span>
+    </span>
+  );
+}
 export function Versions({
   card,
   originalTitle,
@@ -205,13 +249,13 @@ export function Versions({
                 }
               >
                 {rows.some((r) => preferred(r.name))
-                  ? "Magyar jelölésű kiadások elöl · 1080p, majd 720p"
+                  ? "A hangsávokat a kiadások neve alapján jelezzük."
                   : rows.some((r) => audio(r.name))
                     ? "Magyar jelöléssel csak más felbontás érhető el. Válassz az alábbi kiadások közül."
                     : "Nincs magyar hangot jelző találat. Választhatsz másik kiadást, vagy később újra kereshetsz."}
               </p>
             )}
-            <div className="max-h-[36vh] space-y-2 overflow-auto">
+            <div className="max-h-[42vh] space-y-2 overflow-auto pr-1">
               {rows.map((r) => (
                 <button
                   key={r.id}
@@ -220,13 +264,13 @@ export function Versions({
                   className="w-full rounded-xl border border-white/10 bg-slate-950/30 p-3 text-left hover:border-teal-300/40 aria-pressed:border-teal-300 aria-pressed:bg-teal-300/10"
                   onClick={() => choose(r.id)}
                 >
-                  <p className="break-all font-medium">{r.name}</p>
-                  <p className="mt-1 text-xs text-slate-300">
-                    {r.kind} · {tags(r.name)} ·{" "}
-                    {r.size == null ? "Méret ismeretlen" : size(r.size)} ·{" "}
-                    {r.seeders ?? "?"} seeder{" "}
-                    {r.running ? " · Már felvéve" : ""}
-                  </p>
+                  <ReleaseBadges row={r} />
+                  <span className="mt-2 block break-all text-xs leading-5 text-slate-300">
+                    {r.name}
+                  </span>
+                  {r.running && (
+                    <span className="text-xs text-teal-300">Már felvéve</span>
+                  )}
                 </button>
               ))}
             </div>

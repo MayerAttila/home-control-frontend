@@ -41,3 +41,16 @@ test("Season search uses the original title and retries localized titles only fo
   await searchTitles("Dune", "Dune", lookup);
   assert.deepEqual(calls, ["Tulsa King", "Original", "Magyar cím", "Dune"]);
 });
+
+test("Release badges distinguish bilingual audio, subtitles and missing data", async () => {
+  const { badges } = await import("../src/features/releases/preferences.ts");
+  assert.deepEqual(badges("Tulsa.King.S04.1080p.AMZN.HUN.ENG-PTHD HUN"), {
+    resolution: "Full HD · 1080p",
+    languages: ["Magyar", "Angol"],
+    known: true,
+  });
+  assert.deepEqual(badges("720p.ENG.HUNSUB").languages, ["Angol"]);
+  assert.deepEqual(badges("WEBRip.MULTI").languages, ["Többnyelvű"]);
+  assert.equal(badges("2160p.HUN").resolution, "4K · 2160p");
+  assert.equal(badges("WEBRip.x264").known, false);
+});

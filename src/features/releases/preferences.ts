@@ -18,21 +18,33 @@ export function rank(name: string) {
   const q = quality(name);
   return (audio(name) ? 0 : 3) + (q === "1080p" ? 0 : q === "720p" ? 1 : 2);
 }
-export function tags(name: string) {
-  const lang = name
-    .match(/(?:^|[. _-])(ENG|MULTI|DUAL)(?=$|[. _-])/i)?.[1]
-    .toUpperCase();
-  return (
-    (quality(name) || "Ismeretlen felbontás") +
-    " · " +
-    (audio(name)
-      ? "Magyar hang a cím alapján"
-      : lang
-        ? lang + " jelölés · Magyar hang nem igazolt"
-        : "Nyelv ismeretlen")
+export function badges(name: string) {
+  const q = quality(name);
+  const resolution =
+    q === "2160p"
+      ? "4K · 2160p"
+      : q === "4k"
+        ? "4K"
+        : q === "1080p"
+          ? "Full HD · 1080p"
+          : q === "720p"
+            ? "HD · 720p"
+            : (q ?? "Felbontás nincs megadva");
+  const languages: string[] = [];
+  if (audio(name)) languages.push("Magyar");
+  const clean = name.replace(
+    /(?:^|[. _-])(?:eng(?:lish)?[. _-]?sub(?:s|bed)?|sub[. _-]?eng)(?=$|[. _-])/gi,
+    " ",
   );
+  if (/(?:^|[. _-])(?:ENG|English)(?=$|[. _-])/i.test(clean))
+    languages.push("Angol");
+  if (
+    languages.length < 2 &&
+    /(?:^|[. _-])(?:MULTI|DUAL)(?=$|[. _-])/i.test(name)
+  )
+    languages.push("Többnyelvű");
+  return { resolution, languages, known: !!q };
 }
-
 export async function searchTitles<
   T extends { releases?: unknown[]; error?: string; demo?: boolean },
 >(
