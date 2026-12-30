@@ -7,7 +7,6 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { FiBell, FiX } from "react-icons/fi";
 import { storageKey, type Card } from "../discover/catalog";
 import { request } from "../media/library";
 
@@ -79,7 +78,6 @@ type Model = State & {
   toggle: () => void;
   toggleAvailable: () => void;
   save: (card: Card, add: boolean) => Promise<string>;
-  dismiss: (kind: Alert["kind"]) => void;
 };
 const Context = createContext<Model | null>(null);
 export function useReleases() {
@@ -154,6 +152,7 @@ export function Releases({
         if (!fresh.length) continue;
         if (kind === "available")
           window.dispatchEvent(new Event("wishlist-ready"));
+        if (document.hasFocus() && !document.hidden) continue;
         void request(kind === "enabled" ? "releaseNotify" : "wishlistNotify", {
           owner,
           title: fresh
@@ -234,17 +233,7 @@ export function Releases({
       delete document.documentElement.dataset.accent;
     };
   }, [state.accent]);
-  const { today, enabled, available, alerts } = state;
-  function dismiss(kind: Alert["kind"]) {
-    void submit.current({
-      op: "read",
-      keys: alerts.filter((a) => a.kind === kind).map((a) => a.key),
-    });
-  }
-  const notice = alerts
-    .filter((a) => a.kind === "enabled")
-    .map((a) => a.title)
-    .join(", ");
+  const { enabled, available } = state;
   return (
     <Context.Provider
       value={{
@@ -253,7 +242,6 @@ export function Releases({
         month,
         move,
         count: state.cards.length,
-        dismiss,
         appearance: (key, value) =>
           submit.current({ op: "appearance", key, value }),
         notify: (p) => submit.current(p),
@@ -273,30 +261,6 @@ export function Releases({
         save: (card, add) => submit.current({ op: "save", card, add }),
       }}
     >
-      {notice && (
-        <div className="mb-4 flex items-center gap-3 rounded-xl bg-teal-300/10 p-4 text-sm text-teal-200">
-          <FiBell />
-          <button
-            className="min-w-0 flex-1 truncate text-left"
-            onClick={() => {
-              move(monthAt(today));
-              open();
-              dismiss("enabled");
-            }}
-          >
-            {alerts.some((a) => a.kind === "enabled" && a.day !== today)
-              ? "Premierek"
-              : "Mai premierek"}{" "}
-            · {notice}
-          </button>
-          <button
-            aria-label="Premierértesítés bezárása"
-            onClick={() => dismiss("enabled")}
-          >
-            <FiX />
-          </button>
-        </div>
-      )}
       {children}
     </Context.Provider>
   );

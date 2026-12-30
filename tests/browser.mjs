@@ -81,35 +81,25 @@ try {
       await page.mouse.click(600, 16);
       await expectRail(false);
     }
-    const bell = page.getByRole("button", { name: "Értesítések", exact: true });
+    const toast = page.getByRole("region", { name: "Értesítés", exact: true });
+    await toast
+      .getByText("Big Buck Bunny", { exact: false })
+      .waitFor({ timeout: 3000 });
+    assert.equal(await toast.count(), 1);
     if (width === 1280) {
       const settings = page
         .getByRole("navigation")
         .getByRole("button", { name: "Beállítások" });
       assert.ok((await settings.boundingBox()).y > 700);
-      assert.ok((await bell.boundingBox()).x > 1150);
+      const box = await toast.boundingBox();
+      assert.ok(box.x + box.width > 1240 && box.y + box.height > 700);
     }
-    await bell.click({ timeout: 3000 });
-    const inbox = page.getByRole("dialog", { name: "Értesítési központ" });
-    await inbox.getByText("Olvasatlan · 2").click({ timeout: 3000 });
-    await inbox
-      .getByRole("button", { name: "Mind olvasottnak jelölése" })
-      .click();
-    await inbox
-      .getByText("Nincs olvasatlan értesítés.")
-      .waitFor({ timeout: 3000 });
-    await inbox.getByText("Mind", { exact: true }).click();
-    await inbox
-      .getByRole("button", { name: /Olvasatlannak jelölés – Sintel/ })
-      .click();
-    await inbox.getByText("Olvasatlan · 1").waitFor({ timeout: 3000 });
-    await inbox.getByText("Letöltés kész").click();
-    assert.equal(await inbox.isVisible(), false);
-    await bell.click();
-    await inbox.getByText("Olvasatlan · 0").waitFor({ timeout: 3000 });
-    await inbox.getByText("Olvasottak törlése").click();
-    await inbox.getByText("Még nincs értesítés.").waitFor({ timeout: 3000 });
-    await page.keyboard.press("Escape");
+    const close = toast.getByRole("button", { name: "Értesítés bezárása" });
+    await close.click();
+    await toast.getByText("Letöltés kész").click({ timeout: 3000 });
+    assert.match(await toast.innerText(), /Sintel/);
+    await close.click();
+    await toast.waitFor({ state: "detached", timeout: 3000 });
     for (const name of [
       "TV",
       "Médiatár",

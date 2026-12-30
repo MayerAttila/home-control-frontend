@@ -6,7 +6,6 @@ import { preview, capabilities } from "./platform";
 import { ServerState } from "./ServerState";
 import { Releases } from "./features/calendar/Releases";
 import { PlaybackProvider } from "./features/media/Playback";
-import { Wishlist } from "./features/discover/Wishlist";
 import { Server } from "./features/server/Server";
 import { Discover } from "./features/discover/Discover";
 import { Downloads, type DownloadState } from "./features/downloads/Downloads";
@@ -56,7 +55,6 @@ export default function App() {
     return () => window.removeEventListener("open-download", jump);
   }, []);
   const [railDismissed, dismissRail] = useState(false);
-  const [bell, setBell] = useState<HTMLDivElement | null>(null);
   const [tab, open] = useState(() => {
     const saved = sessionStorage.getItem("hc.activePage");
     if (saved === "Távirányító") return 1;
@@ -105,7 +103,6 @@ export default function App() {
                   <FiHome className="size-9 shrink-0 rounded-xl bg-teal-300 p-2 text-slate-950" />
                   <span className="rail-label">Home Control</span>
                 </div>
-                <div ref={setBell} className="ml-auto md:hidden" />
                 <SessionButton />
                 {capabilities.desktop && (
                   <button
@@ -183,9 +180,8 @@ export default function App() {
                   </button>
                 )}
                 <ImportStatus />
-                <Wishlist open={() => open(2)} />
                 <div className="relative">
-                  <Inbox target={bell} open={open} inset={tab === 0} />
+                  <Inbox open={open} />
                   {tab === 6 && (
                     <Settings
                       mic={mic}

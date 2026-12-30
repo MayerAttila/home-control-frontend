@@ -3,16 +3,11 @@ import { createPortal } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import {
-  FiBell,
   FiCalendar,
-  FiCheck,
-  FiCheckCircle,
-  FiCircle,
   FiDownload,
   FiFilm,
   FiHardDrive,
   FiServer,
-  FiSettings,
   FiX,
 } from "react-icons/fi";
 import { useReleases, type Notice } from "./Releases";
@@ -20,16 +15,11 @@ import type { Item } from "../downloads/Downloads";
 import type { Status } from "../server/Server";
 import type { Reply } from "../media/library";
 import { useService } from "../../ServerState";
-import { preview } from "../../platform";
+import { capabilities, preview } from "../../platform";
 
-const desktopWidth = window.matchMedia("(min-width: 48rem)");
-function watchWidth(update: () => void) {
-  desktopWidth.addEventListener("change", update);
-  return () => desktopWidth.removeEventListener("change", update);
-}
 const kinds = {
   enabled: ["Új megjelenés", FiCalendar, 4],
-  available: ["Elérhető a médiatárban", FiFilm, 2],
+  available: ["Elérhető a Jellyfinben", FiFilm, 2],
   downloads: ["Letöltés kész", FiDownload, 3],
   service: ["Nem elérhető", FiServer, 5],
   storage: ["Kevés a szabad hely", FiHardDrive, 5],
@@ -120,220 +110,106 @@ function useSignals() {
     transfers,
   ]);
 }
-const action =
-  "grid size-11 shrink-0 place-items-center rounded-xl text-slate-400 hover:bg-white/5 hover:text-teal-200";
-export function Inbox({
-  target,
-  inset,
+type Open = (tab: number) => void;
+
+export function Inbox({ open }: { open: Open }) {
+  useSignals();
+  const { owner, inbox, alerts } = useReleases();
+  const rows: Notice[] = inbox ?? alerts;
+  const unread = rows.filter((a) => !a.read);
+  // New notices are prepended. Keep the oldest visible until dismissed.
+  const current = unread.at(-1);
+  if (!current || !owner) return null;
+  return createPortal(
+    <Toast
+      key={owner + ":" + current.key}
+      notice={current}
+      remaining={unread.length - 1}
+      open={open}
+    />,
+    document.body,
+  );
+}
+
+function Toast({
+  notice,
+  remaining,
   open,
 }: {
-  target: HTMLElement | null;
-  inset: boolean;
-  open: (tab: number) => void;
+  notice: Notice;
+  remaining: number;
+  open: Open;
 }) {
-  useSignals();
-  const { owner, inbox, alerts, notify, note, openSaved, loading } =
-    useReleases();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [onlyUnread, filter] = useState(false);
-  const rows: Notice[] = inbox || alerts;
-  const unread = rows.filter((a) => !a.read);
-  const list = onlyUnread ? unread : rows;
-  const mark = (keys: string[], read = true) =>
-    void notify({ op: "read", keys, read });
-  function go(tab: number) {
-    dialog.current?.close();
-    open(tab);
+  const { notify, openSaved } = useReleases();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [label, Icon, tab] = kinds[notice.kind];
+  const warning = notice.kind === "storage" || notice.kind === "service";
+  async function close() {
+    setBusy(true);
+    try {
+      setError(await notify({ op: "read", keys: [notice.key], read: true }));
+    } catch {
+      setError("Nem sikerült menteni a bezárást. Próbáld újra.");
+    } finally {
+      setBusy(false);
+    }
   }
-  const wide = useSyncExternalStore(watchWidth, () => desktopWidth.matches);
-  const trigger = (
-    <button
-      aria-label="Értesítések"
-      aria-haspopup="dialog"
-      title="Értesítések"
-      className="relative grid size-11 shrink-0 place-items-center rounded-full border border-white/10 bg-[#151f2f] text-slate-200 shadow-sm hover:bg-slate-700 hover:text-teal-200"
-      onClick={() => dialog.current?.showModal()}
-    >
-      <FiBell className="size-5 shrink-0" />
-      {!!unread.length && (
-        <span
-          className="absolute -right-1 -top-1 min-w-5 rounded-full bg-teal-300 px-1 text-center text-xs font-bold leading-5 text-slate-950"
-          aria-live="polite"
-        >
-          {unread.length > 99 ? "99+" : unread.length}
-        </span>
-      )}
-    </button>
-  );
+  function visit() {
+    if (notice.kind === "enabled") return openSaved();
+    open(notice.kind === "storage" && notice.title === "Médiatár" ? 2 : tab);
+  }
   return (
-    <>
-      {wide ? (
-        <div
-          className={
-            inset
-              ? "absolute right-4 top-4 z-10"
-              : "absolute right-0 top-0 z-10"
-          }
+    <section
+      aria-label="Értesítés"
+      className={
+        "fixed right-4 z-[80] flex w-96 max-w-[calc(100vw-2rem)] items-start rounded-2xl border border-white/10 bg-[#151f2f] p-1 text-slate-100 shadow-2xl shadow-black/50 motion-safe:transition motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0 " +
+        (capabilities.desktop
+          ? "bottom-4"
+          : "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-4")
+      }
+    >
+      <div className="min-w-0 flex-1" role="status">
+        <button
+          onClick={visit}
+          className="flex w-full items-start gap-3 rounded-xl p-3 text-left hover:bg-white/5"
         >
-          {trigger}
-        </div>
-      ) : (
-        target && createPortal(trigger, target)
-      )}
-      <dialog
-        ref={dialog}
-        aria-label="Értesítési központ"
-        className="m-auto md:mr-6 md:mt-20 md:ml-auto md:mb-auto md:max-h-[calc(100dvh-6rem)] max-h-[86dvh] w-[min(94vw,480px)] max-w-full overflow-y-auto rounded-3xl border border-white/10 bg-[#151f2f] text-slate-100 shadow-2xl backdrop:bg-black/60"
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close();
-        }}
+          <span
+            className={
+              "grid size-9 shrink-0 place-items-center rounded-xl " +
+              (warning
+                ? "bg-amber-400/10 text-amber-300"
+                : "bg-teal-400/10 text-teal-300")
+            }
+          >
+            <Icon size={18} />
+          </span>
+          <span className="min-w-0 text-sm">
+            <strong className="block font-semibold">{label}</strong>
+            <span className="mt-1 block text-slate-300 [overflow-wrap:anywhere]">
+              {notice.title}
+            </span>
+            {remaining > 0 && (
+              <span className="mt-2 block text-xs text-slate-400">
+                Még {remaining} értesítés
+              </span>
+            )}
+          </span>
+        </button>
+        {error && (
+          <p role="alert" className="px-3 pb-2 text-sm text-red-300">
+            {error}
+          </p>
+        )}
+      </div>
+      <button
+        aria-label="Értesítés bezárása"
+        disabled={busy}
+        onClick={close}
+        className="grid size-11 shrink-0 place-items-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white disabled:opacity-50"
       >
-        <div className="sticky top-0 z-10 border-b border-white/10 bg-[#151f2f] p-3 sm:px-5">
-          <header className="flex items-center">
-            <h2 className="mr-auto text-lg font-semibold">Értesítések</h2>
-            <button
-              className={action}
-              aria-label="Értesítési beállítások"
-              onClick={() => go(6)}
-            >
-              <FiSettings />
-            </button>
-            <button
-              className={action}
-              aria-label="Értesítések bezárása"
-              onClick={() => dialog.current?.close()}
-            >
-              <FiX />
-            </button>
-          </header>
-          <div className="mt-1 flex flex-wrap items-center gap-1">
-            {[false, true].map((flag) => (
-              <button
-                key={String(flag)}
-                aria-pressed={onlyUnread === flag}
-                className="min-h-11 rounded-xl px-3 text-sm text-slate-400 aria-pressed:bg-teal-300/10 aria-pressed:text-teal-200"
-                onClick={() => filter(flag)}
-              >
-                {flag ? "Olvasatlan · " + unread.length : "Mind"}
-              </button>
-            ))}
-            <button
-              title="Mind olvasottnak jelölése"
-              aria-label="Mind olvasottnak jelölése"
-              className={action + " ml-auto"}
-              disabled={!unread.length}
-              onClick={() => mark(unread.map((a) => a.key))}
-            >
-              <FiCheckCircle />
-            </button>
-          </div>
-        </div>
-        <div className="px-3 sm:px-5">
-          {list.map((a) => {
-            const [label, Icon, tab] = kinds[a.kind];
-            return (
-              <div
-                key={a.key}
-                className="flex items-center gap-1 border-b border-white/10 last:border-none"
-              >
-                <button
-                  className="flex min-w-0 flex-1 items-center gap-3 py-4 text-left"
-                  onClick={() => {
-                    if (!a.read) mark([a.key]);
-                    if (a.kind === "enabled") {
-                      dialog.current?.close();
-                      openSaved();
-                      return;
-                    }
-                    go(
-                      a.kind === "storage" && a.title === "Médiatár" ? 2 : tab,
-                    );
-                  }}
-                >
-                  <span
-                    className={
-                      "grid size-10 shrink-0 place-items-center rounded-xl " +
-                      (a.read
-                        ? "bg-slate-800 text-slate-400"
-                        : "bg-teal-300/10 text-teal-200")
-                    }
-                  >
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs text-slate-400">
-                      {label}
-                    </span>
-                    <span
-                      className={
-                        "my-1 block break-words text-sm " +
-                        (a.read ? "text-slate-400" : "font-semibold")
-                      }
-                    >
-                      {a.title}
-                    </span>
-                    <time className="block text-xs text-slate-400">
-                      {a.at
-                        ? new Date(a.at).toLocaleString("hu-HU", {
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })
-                        : a.day}
-                    </time>
-                  </span>
-                </button>
-                <button
-                  aria-label={
-                    (a.read ? "Olvasatlannak" : "Olvasottnak") +
-                    " jelölés – " +
-                    a.title
-                  }
-                  className={action}
-                  onClick={() => mark([a.key], !a.read)}
-                >
-                  {a.read ? (
-                    <FiCheck />
-                  ) : (
-                    <FiCircle className="size-3 fill-teal-300 text-teal-300" />
-                  )}
-                </button>
-              </div>
-            );
-          })}
-          {!list.length && (
-            <div className="grid justify-items-center gap-3 py-10 text-center text-sm text-slate-400">
-              <FiBell className="size-7" />
-              {!owner
-                ? loading
-                  ? "Betöltés…"
-                  : "Kapcsolj Jellyfin-profilt az értesítésekhez."
-                : onlyUnread
-                  ? "Nincs olvasatlan értesítés."
-                  : "Még nincs értesítés."}
-              {!owner && !loading && (
-                <button className="text-teal-200" onClick={() => go(2)}>
-                  Médiatár megnyitása
-                </button>
-              )}
-            </div>
-          )}
-          {note && (
-            <p role="status" className="pb-3 text-sm text-amber-200">
-              {note}
-            </p>
-          )}
-          {rows.length > unread.length && !onlyUnread && (
-            <button
-              className="min-h-12 w-full text-sm text-slate-400 hover:text-white"
-              onClick={() => void notify({ op: "clearRead" })}
-            >
-              Olvasottak törlése
-            </button>
-          )}
-        </div>
-      </dialog>
-    </>
+        <FiX size={18} />
+      </button>
+    </section>
   );
 }

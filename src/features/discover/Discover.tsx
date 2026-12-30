@@ -147,7 +147,7 @@ export function Discover({
   }
   return (
     <section className="space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3 md:min-h-11 md:pr-14">
+      <header className="flex flex-wrap items-center justify-between gap-3 md:min-h-11">
         <h1 className="text-2xl font-semibold">Felfedezés</h1>
         <label className="relative flex items-center">
           <FiSearch className="absolute left-3 text-slate-400" />

@@ -139,7 +139,7 @@ export function Settings({
   }
   return (
     <section aria-label="Beállítások" className="w-full">
-      <header className="mb-6 flex items-center gap-3 md:min-h-11 md:pr-14">
+      <header className="mb-6 flex items-center gap-3 md:min-h-11">
         <h1 className="text-2xl font-semibold">Beállítások</h1>
         <span className="ml-auto rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">
           {preview ? "Demó" : capabilities.desktop ? "Asztali app" : "Web"}

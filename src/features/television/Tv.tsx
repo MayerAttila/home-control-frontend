@@ -24,7 +24,7 @@ export default function Tv({
   return (
     <section className="mt-0">
       <fieldset disabled={!!busy || scanning} className="min-w-0 space-y-3">
-        <div className="flex items-center gap-2 rounded-2xl bg-slate-800 p-2 md:mr-14">
+        <div className="flex items-center gap-2 rounded-2xl bg-slate-800 p-2">
           <h2 className="flex shrink-0 items-center gap-2 px-1 text-sm font-semibold sm:px-2">
             <FiTv className="size-5 text-teal-300" />
             <span className="max-sm:sr-only">LG webOS</span>
