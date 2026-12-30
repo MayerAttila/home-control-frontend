@@ -387,7 +387,8 @@ export function Downloads({
               </p>
             )}
             {rows.map((i) => {
-              const series = i.save_path.startsWith("/data/series"),
+              const folder = i.save_path.replace("/data/downloads/home-control/", "/data/"),
+                series = folder.startsWith("/data/series"),
                 Icon = series ? FiMonitor : FiFilm;
               return (
                 <article key={i.hash} className="flex items-center gap-4 py-5">
@@ -418,7 +419,7 @@ export function Downloads({
                       <span className="text-slate-200">{phase(i)}</span>·{" "}
                       {series
                         ? "Sorozatok"
-                        : i.save_path.startsWith("/data/movies")
+                        : folder.startsWith("/data/movies")
                           ? "Filmek"
                           : i.save_path}{" "}
                       · {bytes(i.size)}
