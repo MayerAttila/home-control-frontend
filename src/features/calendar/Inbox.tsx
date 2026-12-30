@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import {
   FiBell,
   FiCalendar,
@@ -37,14 +38,14 @@ function useSignals() {
     60000,
   );
   // Subscribe to existing queries without triggering a second scan or transfer request.
-  const { data: storage } = useQuery<Reply>({
-    queryKey: ["library", "storage"],
-    enabled: false,
-  });
-  const { data: transfers } = useQuery<{ items?: Item[] }>({
-    queryKey: ["transfers"],
-    enabled: false,
-  });
+  const client = useQueryClient();
+  const subscribe = client.getQueryCache().subscribe;
+  const storage = useSyncExternalStore(subscribe, () =>
+    client.getQueryData<Reply>(["library", "storage"]),
+  );
+  const transfers = useSyncExternalStore(subscribe, () =>
+    client.getQueryData<{ items?: Item[] }>(["transfers"]),
+  );
   const seen = useRef(new Map<string, boolean>());
   const send = useRef(notify);
   send.current = notify;

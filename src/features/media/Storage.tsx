@@ -31,6 +31,7 @@ export function Storage({
     if (result.choices) select(result.choices);
     work(false);
   }
+  if (stats.readOnly && !folders.length && !error) return null;
   return (
     <section className="space-y-3 rounded-2xl border border-white/10 bg-[#151f2f] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -40,7 +41,9 @@ export function Storage({
           onClick={() => expand(!expanded)}
         >
           <FiHardDrive className="text-teal-300" />
-          Médiatár · {size(folders.reduce((sum, f) => sum + (f.bytes || 0), 0))}
+          Médiatár
+          {folders.length > 0 &&
+            " · " + size(folders.reduce((sum, f) => sum + (f.bytes || 0), 0))}
         </button>
         <div className="flex flex-wrap gap-2">
           <button
@@ -51,7 +54,7 @@ export function Storage({
           >
             <FiRefreshCw />
           </button>
-          {capabilities.upload && (
+          {capabilities.upload && !stats.readOnly && (
             <button
               id="library-import"
               className="flex items-center gap-2 rounded-xl bg-teal-300 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-200"
@@ -63,7 +66,7 @@ export function Storage({
               Importálás
             </button>
           )}
-          {capabilities.localFolders && (
+          {capabilities.localFolders && !stats.readOnly && (
             <button
               className={button}
               disabled={busy || !folders.length || choices.length > 0}
@@ -82,7 +85,10 @@ export function Storage({
             <span>
               {d.drive} · {size(d.total)} összesen
             </span>
-            <span>{size(d.free)} szabad</span>
+            <span>
+              {Math.round((100 * (d.total - d.free)) / d.total)}% foglalt ·{" "}
+              {size(d.free)} szabad
+            </span>
           </div>
           <div
             className="flex h-2 overflow-hidden rounded-full bg-slate-700"

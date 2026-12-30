@@ -46,6 +46,7 @@ export type Reply = {
   profiles?: { id: string; name: string }[];
   active?: string;
   managed?: boolean;
+  readOnly?: boolean;
   status?: ImportState | null;
   error?: string;
   name?: string;
