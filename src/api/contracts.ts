@@ -4,6 +4,8 @@ import type { Item } from "../features/downloads/Downloads";
 import type { Status } from "../features/server/Server";
 
 export type MediaAction =
+  | "acquisitionStatus"
+  | "acquisitionRequest"
   | "browse"
   | "cancelLogin"
   | "cast"

@@ -1,3 +1,5 @@
+import { capabilities } from "../../platform";
+import { Acquisition } from "./Acquisition";
 import { Versions } from "../releases/Versions";
 import { PlayButtons } from "../media/Playback";
 import { useEffect, useState } from "react";
@@ -106,6 +108,9 @@ export function Details({
   return (
     <div className="space-y-6 rounded-2xl border border-white/10 bg-slate-900/70 p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
+        {!tv && capabilities.desktop && (
+          <Acquisition key={card.id} card={card} owned={!!id} />
+        )}
         {!tv && (
           <Versions
             card={card}
@@ -182,12 +187,25 @@ export function Details({
               ))}
             </select>
           </div>
-          <Versions
-            key={season}
-            card={card}
-            originalTitle={info.originalTitle}
-            season={season}
-          />
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            {capabilities.desktop && season > 0 && (
+              <Acquisition
+                key={card.id + ":" + season}
+                card={card}
+                season={season}
+                owned={
+                  !!episodes?.length &&
+                  episodes.every((e) => owned?.includes(season + ":" + e.n))
+                }
+              />
+            )}
+            <Versions
+              key={season}
+              card={card}
+              originalTitle={info.originalTitle}
+              season={season}
+            />
+          </div>
           {seasonError ||
             (!episodes
               ? "Betöltés…"

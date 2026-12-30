@@ -43,6 +43,8 @@ export type ImportState = {
   message?: string;
 };
 export type Reply = {
+  acquisition?:
+    "new" | "available" | "manual" | "pending" | "requested" | "partial";
   profiles?: { id: string; name: string }[];
   active?: string;
   managed?: boolean;
