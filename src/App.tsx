@@ -134,9 +134,7 @@ export default function App() {
                     key={i}
                     aria-pressed={tab === i}
                     className={
-                      (Icon === FiSettings
-                        ? "md:mt-auto md:border-t md:border-white/10 "
-                        : "") +
+                      (Icon === FiSettings ? "md:mt-auto " : "") +
                       "flex flex-col items-center gap-2 rounded-xl py-3 text-[10px] sm:text-xs font-medium text-slate-400 hover:bg-white/5 aria-pressed:bg-teal-300/10 aria-pressed:text-teal-200 md:flex-row md:gap-4 md:overflow-hidden md:px-3.5 md:text-sm"
                     }
                     onClick={(event) => {
