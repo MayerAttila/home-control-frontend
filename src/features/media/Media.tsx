@@ -25,13 +25,7 @@ export function JellyfinLink() {
     </div>
   );
 }
-export function TvSharing({
-  selected,
-  mode,
-}: {
-  selected?: Device;
-  mode: number;
-}) {
+export function TvSharing({ selected }: { selected?: Device }) {
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<MediaResult>({});
   const [note, setNote] = useState("");
@@ -71,25 +65,15 @@ export function TvSharing({
     }
   }
   return (
-    <section hidden={mode === 0} className="mt-4">
-      <article hidden={mode !== 2} className="rounded-2xl bg-slate-800 p-5">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <FiCast className="text-teal-300" />
-          Médiafájl küldése
+    <section className="min-w-0 space-y-3 rounded-3xl border border-white/10 bg-[#151f2f] p-4 md:col-start-2">
+      <article className="flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto flex items-center gap-2 font-semibold">
+          <FiCast className="text-teal-300" /> Médiafájl küldése
         </h2>
-        <div className="my-4 flex items-center justify-between gap-2 text-sm">
-          <span className="truncate">
-            {state.active ? target : selected?.name || "Nincs kiválasztott TV"}
-          </span>
-        </div>
-        <p className="mb-4 text-sm text-slate-300">
-          {state.active
-            ? state.name
-            : "Videó, zene vagy kép a PC-ről. A fájl a tévé böngészőjében nyílik meg, legfeljebb 4 órára."}
-        </p>
         <button
+          title="Videó, zene vagy kép megnyitása a tévén"
           disabled={busy || (!selected && !state.active)}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-teal-300 p-3 font-semibold text-slate-950 disabled:opacity-50"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-teal-300 px-3 py-2.5 text-sm font-semibold text-slate-950 disabled:opacity-50"
           onClick={() => send(state.active ? "stop" : "file")}
         >
           {state.active ? <FiSquare /> : <FiFolder />}
@@ -97,40 +81,36 @@ export function TvSharing({
             ? "Kis türelmet…"
             : state.active
               ? "Fájlmegosztás leállítása"
-              : "Fájl kiválasztása és küldése"}
+              : "Fájl küldése"}
         </button>
-        <p role="status" className="mt-3 text-sm text-slate-300">
+        {state.active && (
+          <p className="w-full truncate text-sm">
+            {target} · {state.name}
+          </p>
+        )}
+        <p role="status" className="w-full text-xs text-slate-300 empty:hidden">
           {state.error ||
             state.message ||
             (state.active
               ? state.fetched
                 ? "A tévé lekérte a fájlt. A lejátszást a TV-n vezérelheted."
                 : "Várakozás a tévére. Ha szükséges, nyomj lejátszást a TV-n. Ellenőrizd a PC tűzfalát, ha nem tölt be."
-              : "MP4, WebM, MP3, WAV, M4A, JPG, PNG, WebP")}
+              : "")}
         </p>
       </article>
-      <article
-        hidden={mode !== 1}
-        className="rounded-2xl border border-slate-700 p-5"
-      >
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <FiMonitor className="text-teal-300" />
-          Képernyőtükrözés
+      <article className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+        <h2 className="mr-auto flex items-center gap-2 font-semibold">
+          <FiMonitor className="text-teal-300" /> Képernyőtükrözés
         </h2>
-        <p className="my-3 text-sm text-slate-300">
-          A teljes képernyő és a rendszerhang megosztásához válassz vezeték
-          nélküli kijelzőt a Windowsban. Az aktív Miracast-kapcsolatot az alábbi
-          gombbal tudod bontani.
-        </p>
         {state.active && (
           <p className="mb-3 text-amber-200">
-            A tükrözéshez előbb állítsd le a fájlmegosztást a Fájlküldés fülön.
+            A tükrözéshez előbb állítsd le a fájlmegosztást.
           </p>
         )}
         <button
           disabled={busy || state.active}
           onClick={() => send("screen")}
-          className="w-full cursor-pointer rounded-xl bg-slate-700 p-3 font-semibold hover:bg-slate-600 disabled:opacity-50"
+          className="cursor-pointer rounded-xl bg-slate-700 px-3 py-2.5 text-sm font-semibold hover:bg-slate-600 disabled:opacity-50"
         >
           Kijelző kiválasztása
         </button>
@@ -138,12 +118,12 @@ export function TvSharing({
           id="disconnect-screen"
           disabled={busy}
           onClick={() => send("disconnect")}
-          className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-rose-400/40 p-3 font-semibold text-rose-300 hover:bg-rose-400/10 disabled:opacity-50"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-rose-400/40 px-3 py-2.5 text-sm font-semibold text-rose-300 hover:bg-rose-400/10 disabled:opacity-50"
         >
           <FiSquare />
           Tükrözés leállítása
         </button>
-        <p role="status" className="mt-2 text-sm text-slate-300">
+        <p role="status" className="w-full text-sm text-slate-300 empty:hidden">
           {note}
         </p>
       </article>

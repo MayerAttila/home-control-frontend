@@ -43,7 +43,7 @@ const directions = [
   ["DOWN", "Le", FiChevronDown, "row-start-3 col-start-2"],
 ] as const;
 const btn =
-  "flex min-w-0 items-center justify-center gap-2 rounded-xl bg-slate-700/70 p-3 text-sm font-medium hover:bg-slate-600 active:bg-teal-700";
+  "flex min-w-0 items-center justify-center gap-2 rounded-xl bg-slate-700/70 px-2 py-2.5 text-sm font-medium hover:bg-slate-600 active:bg-teal-700";
 const names: Record<string, string> = {
   "org.jellyfin.webos": "Jellyfin",
   netflix: "Netflix",
@@ -187,10 +187,10 @@ export function RemotePanel({
   const current =
     id && (names[id] || apps.find((a) => a.id === id)?.name || id);
   return (
-    <div className="space-y-3">
+    <div className="contents">
       <div
         role="status"
-        className="flex items-center justify-between gap-2 text-sm text-slate-300"
+        className="col-span-full flex items-center justify-between gap-2 text-sm text-slate-300"
       >
         <span className="truncate">
           {note.error ||
@@ -202,6 +202,7 @@ export function RemotePanel({
                 : "Kapcsolódás…")}
         </span>
         <button
+          disabled={!!remote.busy || remote.scanning}
           aria-label="Állapot frissítése"
           className="p-2 text-teal-300"
           onClick={() => {
@@ -212,215 +213,219 @@ export function RemotePanel({
           <FiRefreshCw />
         </button>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(360px,0.85fr)_minmax(0,1fr)] xl:grid-cols-[minmax(400px,32rem)_minmax(0,1fr)]">
-        <div className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
-          <div className="mb-2 flex justify-end">
-            <button
-              id="remote-power"
-              title={label}
-              aria-label={label}
-              aria-busy={waiting}
-              disabled={waiting || pending}
-              onClick={togglePower}
-              className={
-                "flex h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold " +
-                (waiting || state === "unknown"
-                  ? "bg-slate-700 text-slate-300"
-                  : on
-                    ? "bg-emerald-400/15 text-emerald-300 hover:bg-emerald-400/25"
-                    : "bg-rose-400/15 text-rose-300 hover:bg-rose-400/25")
-              }
-            >
-              {waiting ? (
-                <FiLoader className="animate-spin" />
-              ) : (
-                <FiPower className="size-4" />
-              )}
-              {waiting
-                ? "Ellenőrzés…"
-                : on
-                  ? "Bekapcsolva"
-                  : state === "off"
-                    ? "Készenlét"
-                    : state === "offline"
-                      ? "Nem elérhető"
-                      : "Ismeretlen"}
-            </button>
-          </div>
-          <div className="direction-pad mx-auto grid size-48 grid-cols-3 grid-rows-3 overflow-hidden rounded-full border border-slate-600 bg-slate-800 shadow-lg">
-            {directions.map(([action, label, Icon, pos]) => (
-              <button
-                key={action}
-                aria-label={label}
-                onClick={() => key(action)}
-                className={
-                  pos +
-                  " grid place-items-center text-3xl hover:bg-slate-700 active:bg-teal-700"
-                }
-              >
-                <Icon />
-              </button>
-            ))}
-            <button
-              className="col-start-2 row-start-2 rounded-full bg-teal-300 font-bold text-slate-950 shadow-lg hover:bg-teal-200 active:scale-95"
-              onClick={() => key("ENTER")}
-            >
-              OK
-            </button>
-          </div>
-          <div className="my-3 grid grid-cols-2 gap-3">
-            <button className={btn} onClick={() => key("BACK")}>
-              <FiCornerUpLeft />
-              Vissza
-            </button>
-            <button className={btn} onClick={() => key("HOME")}>
-              <FiHome />
-              Kezdőlap
-            </button>
-          </div>
-          <div className="flex justify-between text-sm">
-            Hangerő{" "}
-            <span className="tabular-nums text-teal-200">
-              {draft ?? info.volume ?? "–"}
-            </span>
-          </div>
-          <div className="mt-2 flex items-center gap-2">
-            <button
-              className={btn}
-              aria-label="Halkítás"
-              onClick={() => send("down")}
-            >
-              <FiMinus />
-            </button>
-            <input
-              aria-label="Hangerő"
-              className="min-w-0 flex-1 accent-teal-300"
-              type="range"
-              min="0"
-              max="100"
-              disabled={info.volume === undefined || pending}
-              value={draft ?? info.volume ?? 0}
-              onChange={(e) => change(e.target.valueAsNumber)}
-              onPointerUp={commit}
-              onPointerCancel={() => change(undefined)}
-              onKeyUp={commit}
-              onBlur={commit}
-            />
-            <button
-              className={btn}
-              aria-label="Hangosítás"
-              onClick={() => send("up")}
-            >
-              <FiPlus />
-            </button>
-          </div>
+      <fieldset
+        disabled={!!remote.busy || remote.scanning}
+        className="min-w-0 md:row-span-2 rounded-3xl border border-white/10 bg-[#151f2f] p-4"
+      >
+        <div className="mb-2 flex justify-end">
           <button
-            className={btn + " mt-3 w-full"}
-            onClick={() => send(info.muted ? "sound" : "mute")}
+            id="remote-power"
+            title={label}
+            aria-label={label}
+            aria-busy={waiting}
+            disabled={waiting || pending}
+            onClick={togglePower}
+            className={
+              "flex h-9 items-center gap-2 rounded-full px-3 text-xs font-semibold " +
+              (waiting || state === "unknown"
+                ? "bg-slate-700 text-slate-300"
+                : on
+                  ? "bg-emerald-400/15 text-emerald-300 hover:bg-emerald-400/25"
+                  : "bg-rose-400/15 text-rose-300 hover:bg-rose-400/25")
+            }
           >
-            {info.muted ? (
-              <>
-                <FiVolume2 />
-                Hang vissza
-              </>
+            {waiting ? (
+              <FiLoader className="animate-spin" />
             ) : (
-              <>
-                <FiVolumeX />
-                Némítás
-              </>
+              <FiPower className="size-4" />
             )}
+            {waiting
+              ? "Ellenőrzés…"
+              : on
+                ? "Bekapcsolva"
+                : state === "off"
+                  ? "Készenlét"
+                  : state === "offline"
+                    ? "Nem elérhető"
+                    : "Ismeretlen"}
           </button>
         </div>
-        <div className="space-y-4">
-          <section className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
-            <h3 className="mb-3 flex items-center gap-2 font-semibold">
-              <FiMonitor className="text-teal-300" />
-              HDMI-bemenetek
-            </h3>
-            <div className="grid grid-cols-3 gap-2">
-              {info.inputs?.map((i) => (
-                <button
-                  key={i.id}
-                  title={i.name}
-                  className={btn + " px-1"}
-                  onClick={() => run({ kind: "input", value: i.id })}
-                >
-                  HDMI {i.id.slice(-1)}
-                </button>
-              ))}
-            </div>
-            {!info.inputs?.length && (
-              <p className="text-sm text-slate-400">Nincs elérhető bemenet.</p>
-            )}
-          </section>
-          <section className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
-            <h3 className="mb-3 font-semibold">Alkalmazások</h3>
-            <div className="grid grid-cols-2 gap-2 lg:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
-              <button className={btn} onClick={() => send("jellyfin")}>
-                <SiJellyfin className="text-violet-300" />
-                Jellyfin
-              </button>
-              <button className={btn} onClick={() => send("netflix")}>
-                <SiNetflix className="text-red-500" />
-                Netflix
-              </button>
-              {apps.map((a) => (
-                <div key={a.id} className="flex min-w-0">
-                  <button
-                    title={a.name}
-                    className={btn + " flex-1"}
-                    onClick={() => run({ kind: "launch", value: a.id })}
-                  >
-                    <span className="truncate">{a.name}</span>
-                  </button>
-                  {saved.some((s) => s.id === a.id) && (
-                    <button
-                      aria-label={a.name + " eltávolítása"}
-                      className="p-2"
-                      onClick={() => store(saved.filter((s) => s.id !== a.id))}
-                    >
-                      <FiTrash2 />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-            {!info.apps && (
-              <p className="mt-3 text-xs text-slate-400">
-                Ha a tévé nem ad alkalmazáslistát, nyisd meg rajta a kívánt
-                appot, majd frissítsd az állapotot.
-              </p>
-            )}
-            {id &&
-              current &&
-              !id.startsWith("com.webos.app.") &&
-              !["org.jellyfin.webos", "netflix"].includes(id) &&
-              !apps.some((a) => a.id === id) && (
-                <form
-                  key={id}
-                  className="mt-3 flex gap-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const name = String(
-                      new FormData(e.currentTarget).get("shortcut"),
-                    ).trim();
-                    if (name) store([...saved, { id, name }]);
-                  }}
-                >
-                  <input
-                    aria-label="Gyorsgomb neve"
-                    name="shortcut"
-                    required
-                    maxLength={60}
-                    className="min-w-0 flex-1 rounded-xl bg-slate-900 p-2"
-                    defaultValue={current}
-                  />
-                  <button className={btn}>Mentés</button>
-                </form>
-              )}
-          </section>
+        <div className="direction-pad mx-auto grid size-44 grid-cols-3 grid-rows-3 overflow-hidden rounded-full border border-slate-600 bg-slate-800 shadow-lg">
+          {directions.map(([action, label, Icon, pos]) => (
+            <button
+              key={action}
+              aria-label={label}
+              onClick={() => key(action)}
+              className={
+                pos +
+                " grid place-items-center text-3xl hover:bg-slate-700 active:bg-teal-700"
+              }
+            >
+              <Icon />
+            </button>
+          ))}
+          <button
+            className="col-start-2 row-start-2 rounded-full bg-teal-300 font-bold text-slate-950 shadow-lg hover:bg-teal-200 active:scale-95"
+            onClick={() => key("ENTER")}
+          >
+            OK
+          </button>
         </div>
-      </div>
+        <div className="my-3 grid grid-cols-2 gap-3">
+          <button className={btn} onClick={() => key("BACK")}>
+            <FiCornerUpLeft />
+            Vissza
+          </button>
+          <button className={btn} onClick={() => key("HOME")}>
+            <FiHome />
+            Kezdőlap
+          </button>
+        </div>
+        <div className="flex justify-between text-sm">
+          Hangerő{" "}
+          <span className="tabular-nums text-teal-200">
+            {draft ?? info.volume ?? "–"}
+          </span>
+        </div>
+        <div className="mt-2 flex items-center gap-2">
+          <button
+            className={btn}
+            aria-label="Halkítás"
+            onClick={() => send("down")}
+          >
+            <FiMinus />
+          </button>
+          <input
+            aria-label="Hangerő"
+            className="min-w-0 flex-1 accent-teal-300"
+            type="range"
+            min="0"
+            max="100"
+            disabled={info.volume === undefined || pending}
+            value={draft ?? info.volume ?? 0}
+            onChange={(e) => change(e.target.valueAsNumber)}
+            onPointerUp={commit}
+            onPointerCancel={() => change(undefined)}
+            onKeyUp={commit}
+            onBlur={commit}
+          />
+          <button
+            className={btn}
+            aria-label="Hangosítás"
+            onClick={() => send("up")}
+          >
+            <FiPlus />
+          </button>
+        </div>
+        <button
+          className={btn + " mt-3 w-full"}
+          onClick={() => send(info.muted ? "sound" : "mute")}
+        >
+          {info.muted ? (
+            <>
+              <FiVolume2 />
+              Hang vissza
+            </>
+          ) : (
+            <>
+              <FiVolumeX />
+              Némítás
+            </>
+          )}
+        </button>
+      </fieldset>
+      <fieldset
+        disabled={!!remote.busy || remote.scanning}
+        className="min-w-0 space-y-3"
+      >
+        <section className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
+          <h3 className="mb-3 flex items-center gap-2 font-semibold">
+            <FiMonitor className="text-teal-300" />
+            HDMI-bemenetek
+          </h3>
+          <div className="grid grid-cols-3 gap-2">
+            {info.inputs?.map((i) => (
+              <button
+                key={i.id}
+                title={i.name}
+                className={btn + " px-1"}
+                onClick={() => run({ kind: "input", value: i.id })}
+              >
+                HDMI {i.id.slice(-1)}
+              </button>
+            ))}
+          </div>
+          {!info.inputs?.length && (
+            <p className="text-sm text-slate-400">Nincs elérhető bemenet.</p>
+          )}
+        </section>
+        <section className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
+          <h3 className="mb-3 font-semibold">Alkalmazások</h3>
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
+            <button className={btn} onClick={() => send("jellyfin")}>
+              <SiJellyfin className="text-violet-300" />
+              Jellyfin
+            </button>
+            <button className={btn} onClick={() => send("netflix")}>
+              <SiNetflix className="text-red-500" />
+              Netflix
+            </button>
+            {apps.map((a) => (
+              <div key={a.id} className="flex min-w-0">
+                <button
+                  title={a.name}
+                  className={btn + " flex-1"}
+                  onClick={() => run({ kind: "launch", value: a.id })}
+                >
+                  <span className="truncate">{a.name}</span>
+                </button>
+                {saved.some((s) => s.id === a.id) && (
+                  <button
+                    aria-label={a.name + " eltávolítása"}
+                    className="p-2"
+                    onClick={() => store(saved.filter((s) => s.id !== a.id))}
+                  >
+                    <FiTrash2 />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+          {!info.apps && (
+            <p className="mt-3 text-xs text-slate-400">
+              Ha a tévé nem ad alkalmazáslistát, nyisd meg rajta a kívánt appot,
+              majd frissítsd az állapotot.
+            </p>
+          )}
+          {id &&
+            current &&
+            !id.startsWith("com.webos.app.") &&
+            !["org.jellyfin.webos", "netflix"].includes(id) &&
+            !apps.some((a) => a.id === id) && (
+              <form
+                key={id}
+                className="mt-3 flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const name = String(
+                    new FormData(e.currentTarget).get("shortcut"),
+                  ).trim();
+                  if (name) store([...saved, { id, name }]);
+                }}
+              >
+                <input
+                  aria-label="Gyorsgomb neve"
+                  name="shortcut"
+                  required
+                  maxLength={60}
+                  className="min-w-0 flex-1 rounded-xl bg-slate-900 p-2"
+                  defaultValue={current}
+                />
+                <button className={btn}>Mentés</button>
+              </form>
+            )}
+        </section>
+      </fieldset>
     </div>
   );
 }
