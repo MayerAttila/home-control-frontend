@@ -10,14 +10,16 @@ import { button, input, size } from "../media/library";
 import type { Card } from "../discover/catalog";
 import { api, type Target, type Release } from "./api";
 
-import { audio, preferred, rank, tags } from "./preferences";
+import { audio, preferred, rank, tags, searchTitles } from "./preferences";
 export function Versions({
   card,
+  originalTitle,
   season,
   episode,
   owned,
 }: {
   card: Card;
+  originalTitle?: string;
   season?: number;
   episode?: number;
   owned?: boolean;
@@ -60,13 +62,15 @@ export function Versions({
     pick("");
     ref.current?.showModal();
     const [r, t] = await Promise.all([
-      api("search", {
-        id: card.id,
-        title: card.title,
-        year: card.year,
-        season,
-        episode,
-      }),
+      searchTitles(card.title, originalTitle, (title) =>
+        api("search", {
+          id: card.id,
+          title,
+          year: card.year,
+          season,
+          episode,
+        }),
+      ),
       api("targets"),
     ]);
     preview(!!r.demo);

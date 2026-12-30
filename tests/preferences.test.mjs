@@ -27,3 +27,17 @@ test("Unknown, subtitle-only and English releases require manual choice", () => 
   ])
     assert.equal(audio(t), false);
 });
+
+test("Season search uses the original title and retries localized titles only for empty results", async () => {
+  const { searchTitles } =
+    await import("../src/features/releases/preferences.ts");
+  const calls = [];
+  const lookup = async (title) => {
+    calls.push(title);
+    return { releases: title === "Tulsa King" ? [1] : [] };
+  };
+  await searchTitles("Tulsa királya", "Tulsa King", lookup);
+  await searchTitles("Magyar cím", "Original", lookup);
+  await searchTitles("Dune", "Dune", lookup);
+  assert.deepEqual(calls, ["Tulsa King", "Original", "Magyar cím", "Dune"]);
+});

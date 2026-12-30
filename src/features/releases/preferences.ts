@@ -32,3 +32,18 @@ export function tags(name: string) {
         : "Nyelv ismeretlen")
   );
 }
+
+export async function searchTitles<
+  T extends { releases?: unknown[]; error?: string; demo?: boolean },
+>(
+  localized: string,
+  original: string | undefined,
+  search: (title: string) => Promise<T>,
+): Promise<T> {
+  const first = original?.trim();
+  if (!first || first.toLowerCase() === localized.trim().toLowerCase())
+    return search(localized);
+  const result = await search(first);
+  if (result.error || result.demo || result.releases?.length) return result;
+  return search(localized);
+}

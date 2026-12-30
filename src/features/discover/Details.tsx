@@ -5,6 +5,7 @@ import { request, input, button } from "../media/library";
 import { Artwork } from "./Artwork";
 import type { Card } from "./catalog";
 type Info = {
+  originalTitle?: string;
   genres: string[];
   minutes?: number;
   date?: string;
@@ -105,7 +106,13 @@ export function Details({
   return (
     <div className="space-y-6 rounded-2xl border border-white/10 bg-slate-900/70 p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
-        {!tv && <Versions card={card} owned={!!id} />}
+        {!tv && (
+          <Versions
+            card={card}
+            originalTitle={info.originalTitle}
+            owned={!!id}
+          />
+        )}
         {!tv && id && <PlayButtons id={id} />}
         {info.date}{" "}
         {info.minutes
@@ -175,7 +182,12 @@ export function Details({
               ))}
             </select>
           </div>
-          <Versions key={season} card={card} season={season} />
+          <Versions
+            key={season}
+            card={card}
+            originalTitle={info.originalTitle}
+            season={season}
+          />
           {seasonError ||
             (!episodes
               ? "Betöltés…"
@@ -223,6 +235,7 @@ export function Details({
                     <Versions
                       key={season + ":" + e.n}
                       card={card}
+                      originalTitle={info.originalTitle}
                       season={season}
                       episode={e.n}
                       owned={has}
