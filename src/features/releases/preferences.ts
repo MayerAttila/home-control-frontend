@@ -1,24 +1,32 @@
-export function audio(name: string) {
-  const clean = name.replace(
-    /(?:^|[. _-])(?:hun?(?:garian)?[. _-]?sub(?:s|bed)?|sub[. _-]?hun?)(?=$|[. _-])/gi,
-    " ",
+type Category = "hun" | "eng";
+const sub =
+  /(?:^|[. _\[\]()-])(?:(?:hu|hun|hungarian|magyar)[. _-]?(?:subs?|subbed|subtitles?|felirat(?:os)?)|(?:subs?|subtitles?|felirat)[. _-]?(?:hu|hun|hungarian|magyar)|feliratos)(?=$|[. _\[\]()-])/i;
+export function hungarianSub(name: string) {
+  return sub.test(name);
+}
+export function audio(name: string, category?: Category) {
+  if (category) return category === "hun";
+  const clean = name.replace(new RegExp(sub, "gi"), " ");
+  return /(?:^|[. _\[\]()-])(?:HUN|HU|Hungarian|szinkronos)(?=$|[. _\[\]()-])/i.test(
+    clean,
   );
-  return /(?:^|[. _-])(?:HUN|HU|Hungarian)(?=$|[. _-])/i.test(clean);
 }
 export function quality(name: string) {
   return name
     .match(/(?:^|[. _-])(2160p|1080[pi]|720p|480p|4K)(?=$|[. _-])/i)?.[1]
     .toLowerCase();
 }
-export function preferred(name: string) {
+export function preferred(name: string, category?: Category) {
   const q = quality(name);
-  return audio(name) && (q === "1080p" || q === "720p");
+  return audio(name, category) && (q === "1080p" || q === "720p");
 }
-export function rank(name: string) {
+export function rank(name: string, category?: Category) {
   const q = quality(name);
-  return (audio(name) ? 0 : 3) + (q === "1080p" ? 0 : q === "720p" ? 1 : 2);
+  return (
+    (audio(name, category) ? 0 : 3) + (q === "1080p" ? 0 : q === "720p" ? 1 : 2)
+  );
 }
-export function badges(name: string) {
+export function badges(name: string, category?: Category) {
   const q = quality(name);
   const resolution =
     q === "2160p"
@@ -31,12 +39,15 @@ export function badges(name: string) {
             ? "HD · 720p"
             : (q ?? "Felbontás nincs megadva");
   const languages: string[] = [];
-  if (audio(name)) languages.push("Magyar");
+  if (audio(name, category)) languages.push("Magyar");
   const clean = name.replace(
     /(?:^|[. _-])(?:eng(?:lish)?[. _-]?sub(?:s|bed)?|sub[. _-]?eng)(?=$|[. _-])/gi,
     " ",
   );
-  if (/(?:^|[. _-])(?:ENG|English)(?=$|[. _-])/i.test(clean))
+  if (
+    category === "eng" ||
+    /(?:^|[. _-])(?:ENG|English)(?=$|[. _-])/i.test(clean)
+  )
     languages.push("Angol");
   if (
     languages.length < 2 &&

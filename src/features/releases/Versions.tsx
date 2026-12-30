@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import {
   FiMonitor,
+  FiMessageSquare,
   FiVolume2,
   FiArrowUp,
   FiDownload,
@@ -13,9 +14,19 @@ import { button, input, size } from "../media/library";
 import type { Card } from "../discover/catalog";
 import { api, type Target, type Release } from "./api";
 
-import { audio, preferred, rank, badges, searchTitles } from "./preferences";
+import {
+  audio,
+  preferred,
+  rank,
+  badges,
+  hungarianSub,
+  searchTitles,
+} from "./preferences";
 function ReleaseBadges({ row }: { row: Release }) {
-  const { resolution, languages, known } = badges(row.name);
+  const { resolution, languages, known } = badges(
+    row.name,
+    row.categoryLanguage,
+  );
   const chip =
     "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold ring-1 ring-inset ";
   return (
@@ -38,11 +49,26 @@ function ReleaseBadges({ row }: { row: Release }) {
             ? "bg-teal-400/10 text-teal-200 ring-teal-300/20"
             : "bg-slate-400/10 text-slate-300 ring-white/10")
         }
-        title="A kiadás neve alapján becsült hangsávok"
+        title={
+          row.categoryLanguage
+            ? "nCore-kategória és kiadásnév alapján becsült hang"
+            : "Kiadásnév alapján becsült hang"
+        }
       >
         <FiVolume2 aria-hidden />
-        {languages.join(" + ") || "Nyelv nincs megadva"}
+        {languages.join(" + ") || "Hang nem igazolt"}
       </span>
+      {hungarianSub(row.name) && (
+        <span
+          className={
+            chip + "bg-violet-400/10 text-violet-200 ring-violet-300/20"
+          }
+          title="A kiadás nevében jelölt felirat"
+        >
+          <FiMessageSquare aria-hidden />
+          Magyar felirat
+        </span>
+      )}
       <span className="ml-auto inline-flex items-center gap-3 text-xs tabular-nums text-slate-300">
         <span className="font-semibold text-slate-100">
           {row.size == null ? "Méret ismeretlen" : size(row.size)}
@@ -122,7 +148,8 @@ export function Versions({
     set(
       [...(r.releases || [])].sort(
         (a, b) =>
-          rank(a.name) - rank(b.name) || (b.seeders ?? 0) - (a.seeders ?? 0),
+          rank(a.name, a.categoryLanguage) - rank(b.name, b.categoryLanguage) ||
+          (b.seeders ?? 0) - (a.seeders ?? 0),
       ),
     );
     const choices = (t.targets || []).filter(
@@ -243,16 +270,16 @@ export function Versions({
               <p
                 role="status"
                 className={
-                  rows.some((r) => preferred(r.name))
+                  rows.some((r) => preferred(r.name, r.categoryLanguage))
                     ? "text-sm text-teal-300"
                     : "text-sm text-amber-200"
                 }
               >
-                {rows.some((r) => preferred(r.name))
-                  ? "A hangsávokat a kiadások neve alapján jelezzük."
-                  : rows.some((r) => audio(r.name))
+                {rows.some((r) => preferred(r.name, r.categoryLanguage))
+                  ? "A hangot a kategória és a kiadásnév alapján jelezzük."
+                  : rows.some((r) => audio(r.name, r.categoryLanguage))
                     ? "Magyar jelöléssel csak más felbontás érhető el. Válassz az alábbi kiadások közül."
-                    : "Nincs magyar hangot jelző találat. Választhatsz másik kiadást, vagy később újra kereshetsz."}
+                    : "Magyar hang nincs jelezve. A felirat nyelve ettől még lehet magyar."}
               </p>
             )}
             <div className="max-h-[42vh] space-y-2 overflow-auto pr-1">
@@ -301,18 +328,19 @@ export function Versions({
                   </p>
                 )}
                 <p className="text-xs text-slate-400">
-                  Ellenőrizd a címet és a kiadást. A találatokat kézzel
-                  választod ki.
+                  A feliratot csak akkor jelezzük, ha a kiadás neve külön utal
+                  rá.
                 </p>
               </>
             )}
-            {selected && !preferred(selected.name) && (
-              <p role="alert" className="text-sm text-amber-200">
-                {!audio(selected.name)
-                  ? "A kiválasztott kiadás magyar hangsávja nem igazolt."
-                  : "A kiválasztott kiadás eltér a 720p / 1080p beállítástól."}
-              </p>
-            )}
+            {selected &&
+              !preferred(selected.name, selected.categoryLanguage) && (
+                <p role="alert" className="text-sm text-amber-200">
+                  {!audio(selected.name, selected.categoryLanguage)
+                    ? "A kiválasztott kiadás magyar hangsávja nem igazolt."
+                    : "A kiválasztott kiadás eltér a 720p / 1080p beállítástól."}
+                </p>
+              )}
             <footer className="flex flex-wrap justify-between gap-2">
               <button className={button} disabled={busy} onClick={search}>
                 <FiRefreshCw />
