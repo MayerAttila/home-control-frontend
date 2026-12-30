@@ -164,54 +164,65 @@ function Toast({
     <section
       aria-label="Értesítés"
       className={
-        "fixed right-4 z-[80] flex w-96 max-w-[calc(100vw-2rem)] items-start rounded-2xl border border-white/10 bg-[#151f2f] p-1 text-slate-100 shadow-2xl shadow-black/50 motion-safe:transition motion-safe:starting:translate-y-2 motion-safe:starting:opacity-0 " +
+        "fixed right-4 z-[80] w-96 max-w-[calc(100vw-2rem)] rounded-2xl shadow-2xl shadow-black/50 motion-safe:transition motion-safe:starting:-translate-y-2 motion-safe:starting:opacity-0 " +
         (capabilities.desktop
           ? "bottom-4"
           : "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-4")
       }
     >
-      <div className="min-w-0 flex-1" role="status">
-        <button
-          disabled={busy}
-          onClick={visit}
-          className="flex w-full items-start gap-3 rounded-xl p-3 text-left hover:bg-white/5"
-        >
-          <span
-            className={
-              "grid size-9 shrink-0 place-items-center rounded-xl " +
-              (warning
-                ? "bg-amber-400/10 text-amber-300"
-                : "bg-teal-400/10 text-teal-300")
-            }
+      {remaining > 1 && (
+        <div
+          aria-hidden="true"
+          data-toast-layer=""
+          className="pointer-events-none absolute inset-x-7 -top-4 h-10 rounded-2xl border border-white/10 bg-[#202d40]"
+        />
+      )}
+      {remaining > 0 && (
+        <div
+          aria-hidden="true"
+          data-toast-layer=""
+          className="pointer-events-none absolute inset-x-3.5 -top-2 h-10 rounded-2xl border border-white/15 bg-[#29394e] shadow-[0_-3px_8px_#0003]"
+        />
+      )}
+      <div className="relative flex items-start rounded-2xl border border-white/10 bg-[#151f2f] p-1 text-slate-100 shadow-[0_-3px_10px_#0004]">
+        <div className="min-w-0 flex-1" role="status">
+          <button
+            disabled={busy}
+            onClick={visit}
+            className="flex w-full items-start gap-3 rounded-xl p-3 text-left hover:bg-white/5"
           >
-            <Icon size={18} />
-          </span>
-          <span className="min-w-0 text-sm">
-            <strong className="block font-semibold">{label}</strong>
-            <span className="mt-1 block text-slate-300 [overflow-wrap:anywhere]">
-              {notice.title}
+            <span
+              className={
+                "grid size-9 shrink-0 place-items-center rounded-xl " +
+                (warning
+                  ? "bg-amber-400/10 text-amber-300"
+                  : "bg-teal-400/10 text-teal-300")
+              }
+            >
+              <Icon size={18} />
             </span>
-            {remaining > 0 && (
-              <span className="mt-2 block text-xs text-slate-400">
-                Még {remaining} értesítés
+            <span className="min-w-0 text-sm">
+              <strong className="block font-semibold">{label}</strong>
+              <span className="mt-1 block text-slate-300 [overflow-wrap:anywhere]">
+                {notice.title}
               </span>
-            )}
-          </span>
+            </span>
+          </button>
+          {error && (
+            <p role="alert" className="px-3 pb-2 text-sm text-red-300">
+              {error}
+            </p>
+          )}
+        </div>
+        <button
+          aria-label="Értesítés bezárása"
+          disabled={busy}
+          onClick={close}
+          className="grid size-11 shrink-0 place-items-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white disabled:opacity-50"
+        >
+          <FiX size={18} />
         </button>
-        {error && (
-          <p role="alert" className="px-3 pb-2 text-sm text-red-300">
-            {error}
-          </p>
-        )}
       </div>
-      <button
-        aria-label="Értesítés bezárása"
-        disabled={busy}
-        onClick={close}
-        className="grid size-11 shrink-0 place-items-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white disabled:opacity-50"
-      >
-        <FiX size={18} />
-      </button>
     </section>
   );
 }
