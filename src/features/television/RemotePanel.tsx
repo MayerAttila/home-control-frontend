@@ -13,7 +13,6 @@ import {
   FiPlus,
   FiVolume2,
   FiVolumeX,
-  FiMonitor,
   FiTrash2,
   FiRefreshCw,
 } from "react-icons/fi";
@@ -216,7 +215,7 @@ export function RemotePanel({
       <fieldset
         disabled={!!remote.busy || remote.scanning}
         aria-label="Távirányító"
-        className="min-w-0 md:row-span-2 rounded-3xl border border-white/10 bg-[#151f2f] p-4"
+        className="min-w-0 rounded-3xl border border-white/10 bg-[#151f2f] p-4"
       >
         <div className="mb-2 flex justify-end">
           <button
@@ -402,25 +401,19 @@ export function RemotePanel({
               </form>
             )}
         </section>
-      </fieldset>
-      <fieldset
-        disabled={!!remote.busy || remote.scanning}
-        className="min-w-0 space-y-3"
-      >
-        <section className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
-          <h3 className="mb-3 flex items-center gap-2 font-semibold">
-            <FiMonitor className="text-teal-300" />
-            HDMI-bemenetek
-          </h3>
-          <div className="grid grid-cols-3 gap-2">
+        <section
+          aria-label="HDMI-bemenetek"
+          className="mt-3 border-t border-white/10 pt-3"
+        >
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(68px,1fr))] gap-2">
             {info.inputs?.map((i) => (
               <button
                 key={i.id}
                 title={i.name}
-                className={btn + " px-1"}
+                className={btn + " !px-1 text-nowrap"}
                 onClick={() => run({ kind: "input", value: i.id })}
               >
-                HDMI {i.id.slice(-1)}
+                HDMI {i.id.match(/\d+$/)?.[0] ?? i.name}
               </button>
             ))}
           </div>

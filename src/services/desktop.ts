@@ -42,7 +42,15 @@ declare global {
       weather(action: "current", input: Place): Promise<Conditions>;
       media(
         action:
-          "jellyfin" | "file" | "stop" | "status" | "screen" | "disconnect",
+          | "jellyfin"
+          | "file"
+          | "file-video"
+          | "file-audio"
+          | "file-image"
+          | "stop"
+          | "status"
+          | "screen"
+          | "disconnect",
         ip?: string,
       ): Promise<MediaResult>;
       quit(): void;
