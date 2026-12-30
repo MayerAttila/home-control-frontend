@@ -300,7 +300,7 @@ export function Library({ visible }: { visible: boolean }) {
   );
   function grid(list: Film[]) {
     return (
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(125px,1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(125px,1fr))] gap-4 xl:grid-cols-[repeat(auto-fill,minmax(165px,1fr))]">
         {list.map((i) => (
           <article key={i.id} className="relative min-w-0">
             <button

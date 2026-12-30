@@ -48,18 +48,32 @@ try {
           (open) => {
             const rail = document.querySelector("aside");
             const label = rail.querySelector("nav .rail-label");
-            return rail.offsetWidth === (open ? 224 : 72) &&
-              getComputedStyle(label).opacity === (open ? "1" : "0");
+            return (
+              rail.offsetWidth === (open ? 224 : 72) &&
+              getComputedStyle(label).opacity === (open ? "1" : "0")
+            );
           },
-          expanded, { timeout: 2000 },
+          expanded,
+          { timeout: 2000 },
         );
         assert.equal((await content.boundingBox()).x, bounds.x);
         assert.equal((await content.boundingBox()).width, bounds.width);
       }
       await expectRail(false);
+      for (const w of [1920, 2560, width]) {
+        await page.setViewportSize({ width: w, height: 840 });
+        const area = await content.boundingBox();
+        assert.equal(area.x, 72);
+        assert.equal(area.x + area.width, w);
+        assert.equal(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+          w,
+        );
+      }
       await rail.hover();
       await expectRail(true);
       await label.click();
+      await expectRail(false);
       await page.mouse.move(600, 300);
       await expectRail(false);
       await page.keyboard.press("Tab");

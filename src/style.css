@@ -99,6 +99,6 @@
 
 @layer components {
   .rail-label {
-    @apply whitespace-nowrap md:opacity-0 md:transition-opacity md:duration-150 md:group-hover/rail:opacity-100 md:group-has-[:focus-visible]/rail:opacity-100 motion-reduce:transition-none;
+    @apply whitespace-nowrap md:opacity-0 md:transition-opacity md:duration-150 md:group-[:not([data-dismissed]):hover]/rail:opacity-100 md:group-has-[:focus-visible]/rail:opacity-100 motion-reduce:transition-none;
   }
 }

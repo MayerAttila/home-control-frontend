@@ -316,7 +316,7 @@ export function Discover({ visible }: { visible: boolean }) {
               }}
             />
           )}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
             {rows.map((c) => (
               <article key={c.id} className="relative min-w-0">
                 <button

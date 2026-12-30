@@ -212,7 +212,7 @@ export function RemotePanel({
           <FiRefreshCw />
         </button>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-[minmax(360px,0.85fr)_minmax(0,1fr)] xl:grid-cols-[minmax(400px,32rem)_minmax(0,1fr)]">
         <div className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
           <div className="mb-2 flex justify-end">
             <button
@@ -355,7 +355,7 @@ export function RemotePanel({
           </section>
           <section className="rounded-3xl border border-white/10 bg-[#151f2f] p-4">
             <h3 className="mb-3 font-semibold">Alkalmazások</h3>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
               <button className={btn} onClick={() => send("jellyfin")}>
                 <SiJellyfin className="text-violet-300" />
                 Jellyfin

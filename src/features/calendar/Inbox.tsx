@@ -151,7 +151,7 @@ export function Inbox({
             <span className="rail-label hidden md:inline">Értesítések</span>
             {!!unread.length && (
               <span
-                className="absolute right-0 top-0 min-w-5 rounded-full bg-teal-300 px-1 text-center text-xs font-bold leading-5 text-slate-950 md:group-hover/rail:static md:group-has-[:focus-visible]/rail:static md:ml-auto"
+                className="absolute right-0 top-0 min-w-5 rounded-full bg-teal-300 px-1 text-center text-xs font-bold leading-5 text-slate-950 md:group-[:not([data-dismissed]):hover]/rail:static md:group-has-[:focus-visible]/rail:static md:ml-auto"
                 aria-live="polite"
               >
                 {unread.length}
