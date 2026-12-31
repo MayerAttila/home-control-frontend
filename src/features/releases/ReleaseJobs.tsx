@@ -61,7 +61,9 @@ function Play({ job }: { job: Job }) {
 export function ReleaseJobs({
   visible,
   focus,
+  transfers,
 }: {
+  transfers: { hash: string; flow?: unknown }[];
   visible: boolean;
   focus: string;
 }) {
@@ -82,7 +84,12 @@ export function ReleaseJobs({
       return r;
     },
   });
-  const rows = data?.jobs || [],
+  const detailed = new Set(
+    transfers.filter((i) => i.flow).map((i) => i.hash.toLowerCase()),
+  );
+  const rows = (data?.jobs || []).filter(
+      (j) => !detailed.has(j.id.toLowerCase()),
+    ),
     demo = !!data?.demo,
     error = actionError || problem?.message;
   const found = rows.some((j) => j.id === focus);

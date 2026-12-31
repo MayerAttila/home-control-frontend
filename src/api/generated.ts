@@ -501,6 +501,19 @@ export interface components {
         Error: {
             error: components["schemas"]["Problem"];
         };
+        /** Flow */
+        Flow: {
+            /** Linked */
+            linked?: number | null;
+            /** Playable */
+            playable?: components["schemas"]["Playable"][] | null;
+            /** Retry */
+            retry?: boolean | null;
+            /** Stage */
+            stage: string;
+            /** Total */
+            total?: number | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -564,6 +577,15 @@ export interface components {
             title: string;
             /** Year */
             year: string;
+        };
+        /** Playable */
+        Playable: {
+            /** Episode */
+            episode?: number | null;
+            /** Id */
+            id: string;
+            /** Season */
+            season?: number | null;
         };
         /** Problem */
         Problem: {
@@ -701,22 +723,44 @@ export interface components {
             /** Mediaurl */
             mediaUrl?: string | null;
         };
+        /** Tracker */
+        Tracker: {
+            /** Dns */
+            dns: boolean;
+            /** Host */
+            host: string;
+            /** Status */
+            status: number;
+        };
         /** Transfer */
         Transfer: {
+            /** Added On */
+            added_on?: number | null;
             /** Dlspeed */
             dlspeed: number;
+            /** Eta */
+            eta?: number | null;
+            flow?: components["schemas"]["Flow"] | null;
             /** Hash */
             hash: string;
             /** Name */
             name: string;
             /** Progress */
             progress: number;
+            /** Ratio */
+            ratio?: number | null;
             /** Save Path */
             save_path: string;
+            /** Seeding Time */
+            seeding_time?: number | null;
             /** Size */
             size: number;
             /** State */
             state: string;
+            /** Trackers */
+            trackers?: components["schemas"]["Tracker"][] | null;
+            /** Uploaded */
+            uploaded?: number | null;
             /** Upspeed */
             upspeed: number;
         };

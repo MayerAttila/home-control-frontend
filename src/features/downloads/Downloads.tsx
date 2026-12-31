@@ -262,7 +262,7 @@ export function Downloads({
           </div>
         )}
       </header>
-      <ReleaseJobs focus={focus} visible={page} />
+      <ReleaseJobs focus={focus} visible={page} transfers={items} />
       {error && (
         <p role="alert" className="text-rose-300">
           {error}
