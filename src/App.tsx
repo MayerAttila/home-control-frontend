@@ -1,3 +1,5 @@
+import { Users, right, account, signOut } from "./Identity";
+import { FiUsers, FiLogOut } from "react-icons/fi";
 import { saveHousehold } from "./household";
 import { Inbox } from "./features/calendar/Inbox";
 import { Settings } from "./features/settings/Settings";
@@ -39,6 +41,7 @@ const pages = [
   ["Felfedezés", FiCompass],
   ["Szerver", FiServer],
   ["Beállítások", FiSettings],
+  ["Felhasználók", FiUsers],
 ] as const;
 export default function App() {
   const [downloads, updateDownloads] = useState<DownloadState>({
@@ -56,7 +59,7 @@ export default function App() {
     return () => window.removeEventListener("open-download", jump);
   }, []);
   const [railDismissed, dismissRail] = useState(false);
-  const [tab, open] = useState(() => {
+  const [requested, navigate] = useState(() => {
     const saved = sessionStorage.getItem("hc.activePage");
     if (saved === "Távirányító") return 1;
     if (saved === "Média") return 2;
@@ -65,7 +68,14 @@ export default function App() {
     const index = pages.findIndex(([label]) => label === saved);
     return index < 0 ? 0 : index;
   });
+  const tab = right(requested)
+    ? requested
+    : pages.findIndex((_, i) => right(i) > 0);
+  function open(i: number) {
+    if (right(i)) navigate(i);
+  }
   useEffect(() => {
+    if (tab < 0) return;
     sessionStorage.setItem("hc.activePage", pages[tab][0]);
   }, [tab]);
   const [savedRequest, showSaved] = useState(0);
@@ -87,6 +97,13 @@ export default function App() {
     window.addEventListener("jellyfin-profile", reset);
     return () => window.removeEventListener("jellyfin-profile", reset);
   }, []);
+  if (tab < 0)
+    return (
+      <main className="p-8">
+        Nincs elérhető oldal.{" "}
+        <button onClick={() => void signOut()}>Kijelentkezés</button>
+      </main>
+    );
   return (
     <ServerState key={profileRevision}>
       <PlaybackProvider device={remote.selected}>
@@ -128,24 +145,37 @@ export default function App() {
                   " mt-3 grid-cols-3 sm:grid-cols-5 gap-1 md:flex md:flex-1 md:flex-col md:gap-2 md:[&>button]:shrink-0"
                 }
               >
-                {pages.map(([label, Icon], i) => (
-                  <button
-                    key={i}
-                    aria-pressed={tab === i}
-                    className={
-                      (Icon === FiSettings ? "md:mt-auto " : "") +
-                      "flex flex-col items-center gap-2 rounded-xl py-3 text-[10px] sm:text-xs font-medium text-slate-400 hover:bg-white/5 aria-pressed:bg-teal-300/10 aria-pressed:text-teal-200 md:flex-row md:gap-4 md:overflow-hidden md:px-3.5 md:text-sm"
-                    }
-                    onClick={(event) => {
-                      if (event.detail > 0) dismissRail(true);
-                      open(i);
-                    }}
-                  >
-                    <Icon className="size-5 shrink-0" />
-                    <span className="rail-label">{label}</span>
-                  </button>
-                ))}
+                {pages.map(
+                  ([label, Icon], i) =>
+                    !!right(i) && (
+                      <button
+                        key={i}
+                        aria-pressed={tab === i}
+                        className={
+                          (Icon === FiSettings ? "md:mt-auto " : "") +
+                          "flex flex-col items-center gap-2 rounded-xl py-3 text-[10px] sm:text-xs font-medium text-slate-400 hover:bg-white/5 aria-pressed:bg-teal-300/10 aria-pressed:text-teal-200 md:flex-row md:gap-4 md:overflow-hidden md:px-3.5 md:text-sm"
+                        }
+                        onClick={(event) => {
+                          if (event.detail > 0) dismissRail(true);
+                          open(i);
+                        }}
+                      >
+                        <Icon className="size-5 shrink-0" />
+                        <span className="rail-label">{label}</span>
+                      </button>
+                    ),
+                )}
               </nav>
+              {account() && (
+                <button
+                  aria-label="Kijelentkezés a Home Controlból"
+                  className="flex items-center gap-4 overflow-hidden rounded-xl px-3.5 py-3 text-sm text-slate-400 hover:bg-white/5"
+                  onClick={() => void signOut()}
+                >
+                  <FiLogOut className="size-5 shrink-0" />
+                  <span className="rail-label">Kijelentkezés</span>
+                </button>
+              )}
               {capabilities.desktop && (
                 <div className="hidden pt-1 text-sm text-slate-400 md:block">
                   <button
@@ -181,42 +211,74 @@ export default function App() {
                     <FiMic /> Mikrofon aktív · Leállítás
                   </button>
                 )}
-                <ImportStatus />
+                {right(2) === 2 && <ImportStatus />}
                 <div className="relative">
-                  <Inbox open={open} />
-                  {tab === 6 && (
-                    <Settings
-                      mic={mic}
-                      open={open}
-                      remote={remote}
-                      room={room}
-                      rename={rename}
-                    />
+                  {right(tab) === 1 && (
+                    <p className="mb-3 text-sm text-teal-300">
+                      Csak olvasás{tab === 2 ? " · Lejátszás engedélyezve" : ""}
+                    </p>
                   )}
-                  {tab === 5 && <Server />}
-                  <Discover savedRequest={savedRequest} visible={tab === 4} />
-                  <div hidden={tab !== 3}>
-                    <Downloads
-                      focus={focus}
-                      page={tab === 3}
-                      visible={tab === 3 || tab === 0}
-                      overview={updateDownloads}
-                    />
-                  </div>
-                  <div hidden={tab !== 0}>
-                    <Dashboard
-                      downloads={downloads}
-                      remote={remote}
-                      open={open}
-                      visible={tab === 0}
-                    />
-                  </div>
-                  <div hidden={tab !== 1}>
-                    <Tv remote={remote} visible={tab === 1} />
-                  </div>
-                  <div hidden={tab !== 2}>
-                    <Library visible={tab === 2} />
-                    {capabilities.desktop && <JellyfinLink />}
+                  {tab === 7 && <Users />}
+                  {account()?.role !== "user" && <Inbox open={open} />}
+                  <div
+                    inert={right(tab) === 1 && tab !== 2}
+                    className="contents"
+                  >
+                    {tab === 6 && (
+                      <Settings
+                        mic={mic}
+                        open={open}
+                        remote={remote}
+                        room={room}
+                        rename={rename}
+                      />
+                    )}
+                    {tab === 5 && <Server />}
+                    {!!right(4) && (
+                      <Discover
+                        savedRequest={savedRequest}
+                        visible={tab === 4}
+                      />
+                    )}
+                    <div hidden={tab !== 3}>
+                      {!!right(3) && (
+                        <>
+                          <Downloads
+                            focus={focus}
+                            page={tab === 3}
+                            visible={tab === 3 || tab === 0}
+                            overview={updateDownloads}
+                          />
+                        </>
+                      )}
+                    </div>
+                    <div hidden={tab !== 0}>
+                      {!!right(0) && (
+                        <>
+                          <Dashboard
+                            downloads={downloads}
+                            remote={remote}
+                            open={open}
+                            visible={tab === 0}
+                          />
+                        </>
+                      )}
+                    </div>
+                    <div hidden={tab !== 1}>
+                      {!!right(1) && (
+                        <>
+                          <Tv remote={remote} visible={tab === 1} />
+                        </>
+                      )}
+                    </div>
+                    <div hidden={tab !== 2}>
+                      {!!right(2) && (
+                        <>
+                          <Library visible={tab === 2} />
+                          {capabilities.desktop && <JellyfinLink />}
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
               </Releases>

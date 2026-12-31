@@ -1,3 +1,4 @@
+import { right, account } from "../../Identity";
 import { PlayButtons } from "./Playback";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -126,6 +127,7 @@ export function Details({
             <button
               className={button}
               aria-label="Kedvenc"
+              disabled={right(2) < 2}
               aria-pressed={film.favorite}
               onClick={() => favorite(film)}
             >
@@ -319,6 +321,7 @@ export function Library({ visible }: { visible: boolean }) {
               </span>
             </button>
             <button
+              disabled={right(2) < 2}
               aria-pressed={i.favorite}
               aria-label={i.title + " kedvenc"}
               className="absolute right-2 top-2 rounded-full bg-black/70 p-2 text-white aria-pressed:text-rose-400"
@@ -339,6 +342,7 @@ export function Library({ visible }: { visible: boolean }) {
           <div className="flex items-center gap-2 text-sm text-slate-300">
             <button
               className={button}
+              disabled={!!account()}
               aria-label="Profilváltás"
               onClick={() => pick(true)}
             >
@@ -353,6 +357,7 @@ export function Library({ visible }: { visible: boolean }) {
               <FiRefreshCw className={loading ? "animate-spin" : ""} />
             </button>
             <button
+              hidden={!!account()}
               aria-label="Kijelentkezés"
               className={button}
               onClick={logout}
@@ -362,7 +367,7 @@ export function Library({ visible }: { visible: boolean }) {
           </div>
         )}
       </header>
-      {(!managed || !!name) && !picking && (
+      {right(2) === 2 && (!managed || !!name) && !picking && (
         <Storage
           visible={visible}
           refresh={() => {

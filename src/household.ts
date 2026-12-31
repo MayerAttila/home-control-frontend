@@ -19,6 +19,7 @@ function snapshot(): Record<string, string> {
 }
 let revision: number | undefined;
 let status = "";
+let label = "Jetson · Rendszergazda";
 const listeners = new Set<() => void>();
 function subscribe(fn: () => void) {
   listeners.add(fn);
@@ -47,7 +48,7 @@ export function saveHousehold() {
       });
       if (result.revision !== revision + 1) throw Error();
       revision = result.revision;
-      update("Jetson · Rendszergazda");
+      update(label);
     })
     .catch(() => {
       revision = undefined;
@@ -73,13 +74,9 @@ export async function restoreHousehold() {
       }),
     ]);
     if (remote.error) throw Error();
-    if (
-      remote.role !== "admin" ||
-      typeof remote.revision !== "number" ||
-      !remote.values
-    )
+    if (!remote.role || typeof remote.revision !== "number" || !remote.values)
       return;
-    if (remote.revision > 0) {
+    if (remote.revision > 0 || remote.role === "user") {
       const current = snapshot();
       for (const key of Object.keys(current))
         if (!(key in remote.values)) localStorage.removeItem(key);
@@ -87,8 +84,12 @@ export async function restoreHousehold() {
         localStorage.setItem(key, value);
     }
     revision = remote.revision;
-    update("Jetson · Rendszergazda");
-    if (!revision) void saveHousehold();
+    label =
+      remote.role === "admin"
+        ? "Jetson · Rendszergazda"
+        : "Jetson · Felhasználó";
+    update(label);
+    if (!revision && remote.role === "admin") void saveHousehold();
   } catch {
     update("A központi beállítások nem érhetők el. Frissítsd az ablakot.");
   } finally {

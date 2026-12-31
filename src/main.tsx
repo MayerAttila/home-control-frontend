@@ -1,4 +1,4 @@
-import { restoreHousehold } from "./household";
+import { Identity } from "./Identity";
 import { WebStatus } from "./WebStatus";
 import { SessionGate } from "./SessionGate";
 import { createRoot } from "react-dom/client";
@@ -26,13 +26,14 @@ class AppBoundary extends Component<{ children: ReactNode }> {
     );
   }
 }
-void restoreHousehold().then(() =>
-  createRoot(document.getElementById("root")!).render(
-    <AppBoundary>
-      <WebStatus />
-      <SessionGate>
+
+createRoot(document.getElementById("root")!).render(
+  <AppBoundary>
+    <WebStatus />
+    <SessionGate>
+      <Identity>
         <App />
-      </SessionGate>
-    </AppBoundary>,
-  ),
+      </Identity>
+    </SessionGate>
+  </AppBoundary>,
 );

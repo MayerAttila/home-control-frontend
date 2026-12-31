@@ -8,6 +8,7 @@ import {
   useEffect,
   type ReactNode,
 } from "react";
+import { right } from "../../Identity";
 import { FiPlay, FiTv, FiX, FiPause, FiSquare } from "react-icons/fi";
 import { request, button, input, type Film } from "./library";
 import { type Device } from "../../services/desktop";
@@ -116,7 +117,12 @@ export function PlayButtons({
         <FiPlay />
         PC-n
       </button>
-      <button className={button} onClick={() => start(film, true, options)}>
+      <button
+        hidden={right(1) !== 2}
+        disabled={right(1) !== 2}
+        className={button}
+        onClick={() => start(film, true, options)}
+      >
         <FiTv />
         Tévén
       </button>
