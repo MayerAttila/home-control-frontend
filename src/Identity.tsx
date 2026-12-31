@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { FiShield, FiUsers } from "react-icons/fi";
-import { restoreHousehold } from "./household";
+import { resetHousehold, restoreHousehold } from "./household";
 import { button, input } from "./features/media/library";
 const pages = [
   "overview",
@@ -58,7 +58,7 @@ async function call(op: string, data: object = {}): Promise<Result> {
       op,
       ...data,
     }) as Promise<Result>;
-    if (op !== "login" && op !== "me") return await request;
+    if (!["login", "logout", "me"].includes(op)) return await request;
     return await Promise.race([
       request,
       new Promise<Result>((resolve) => {
@@ -78,13 +78,8 @@ async function call(op: string, data: object = {}): Promise<Result> {
     window.clearTimeout(timer);
   }
 }
-export async function signOut() {
-  const r = await call("logout");
-  if (r.error) {
-    window.alert(r.error);
-    return;
-  }
-  location.reload();
+export function signOut() {
+  window.dispatchEvent(new Event("hc-sign-out"));
 }
 export function Identity({ children }: { children: ReactNode }) {
   const [attempt, recheck] = useState(0);
@@ -139,11 +134,39 @@ export function Identity({ children }: { children: ReactNode }) {
   }, [attempt]);
   useEffect(() => {
     if (!ready || !current) return;
+    let active = true;
+    async function end(remote: boolean) {
+      if (!active) return;
+      active = false;
+      clearInterval(t);
+      set(false);
+      wait(true);
+      rename("");
+      pass("");
+      warn("");
+      current = undefined;
+      resetHousehold();
+      sessionStorage.removeItem("hc.activePage");
+      if (!remote) {
+        const result = await call("logout");
+        if (result.error)
+          warn(
+            "Helyben kijelentkeztél. A Jetson nem igazolta vissza a munkamenet lezárását.",
+          );
+      }
+      wait(false);
+    }
+    const logout = () => void end(false);
+    window.addEventListener("hc-sign-out", logout);
     const t = setInterval(async () => {
       const r = await call("me");
-      if (!r.error && r.user?.id !== current?.id) location.reload();
+      if (active && !r.error && r.user?.id !== current?.id) void end(true);
     }, 15000);
-    return () => clearInterval(t);
+    return () => {
+      active = false;
+      clearInterval(t);
+      window.removeEventListener("hc-sign-out", logout);
+    };
   }, [ready]);
   if (ready) return children;
   return (
@@ -424,7 +447,7 @@ export function Users() {
                 wait(true);
                 const r = await call("save", { ...u, password });
                 if (!r.error) {
-                  if (self) return location.reload();
+                  if (self) return signOut();
                   select(blank);
                   await refresh();
                 }
