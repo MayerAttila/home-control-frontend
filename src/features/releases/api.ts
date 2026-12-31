@@ -6,7 +6,7 @@ export type Target = {
   free: number | null;
 };
 export type Release = {
-  categoryLanguage?: "hun" | "eng";
+  categoryLanguage?: "hun" | "eng" | null;
   id: string;
   name: string;
   size?: number;

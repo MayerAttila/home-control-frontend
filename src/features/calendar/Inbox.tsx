@@ -112,23 +112,32 @@ function useSignals() {
 }
 type Open = (tab: number) => void;
 
+const mobile = window.matchMedia("(max-width: 47.999rem)");
+function subscribeWidth(change: () => void) {
+  mobile.addEventListener("change", change);
+  return () => mobile.removeEventListener("change", change);
+}
+
 export function Inbox({ open }: { open: Open }) {
   useSignals();
+  const narrow = useSyncExternalStore(subscribeWidth, () => mobile.matches);
   const { owner, inbox, alerts } = useReleases();
   const rows: Notice[] = inbox ?? alerts;
   const unread = rows.filter((a) => !a.read);
   // New notices are prepended. Keep the oldest visible until dismissed.
   const current = unread.at(-1);
   if (!current || !owner) return null;
-  return createPortal(
+  const toast = (
     <Toast
       key={owner + ":" + current.key}
       notice={current}
       remaining={unread.length - 1}
       open={open}
-    />,
-    document.body,
+    />
   );
+  return narrow && !capabilities.desktop
+    ? toast
+    : createPortal(toast, document.body);
 }
 
 function Toast({
@@ -164,10 +173,10 @@ function Toast({
     <section
       aria-label="Értesítés"
       className={
-        "fixed right-4 z-[80] w-96 max-w-[calc(100vw-2rem)] rounded-2xl shadow-2xl shadow-black/50 motion-safe:transition motion-safe:starting:-translate-y-2 motion-safe:starting:opacity-0 " +
+        "w-96 max-w-[calc(100vw-2rem)] rounded-2xl shadow-2xl shadow-black/50 motion-safe:transition motion-safe:starting:-translate-y-2 motion-safe:starting:opacity-0 " +
         (capabilities.desktop
-          ? "bottom-4"
-          : "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-4")
+          ? "fixed right-4 bottom-4 z-[80]"
+          : "relative mx-auto mt-5 mb-4 md:fixed md:right-4 md:bottom-4 md:z-[80] md:m-0")
       }
     >
       {remaining > 1 && (

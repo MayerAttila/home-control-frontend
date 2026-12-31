@@ -7,7 +7,9 @@ export function useDashboard(
   busy: string,
   visible: boolean,
 ) {
-  const [states, set] = useState<Record<string, Result>>({});
+  const [states, set] = useState<
+    Record<string, Result & { checkedAt?: number }>
+  >({});
   const [prefs, save] = useState<Record<string, Pref>>(() => {
     try {
       return JSON.parse(localStorage.homeDevices || "{}") ?? {};
@@ -36,16 +38,17 @@ export function useDashboard(
       const addresses = ["server", ...(ips ? ips.split(",") : [])];
       await Promise.all(
         addresses.map(async (ip) => {
-          try {
-            const r = await api.devices.tv(
-              ip === "server" ? "serverStatus" : "status",
-              ip,
-              "",
-            );
-            if (!closed && !r.error) set((prev) => ({ ...prev, [ip]: r }));
-          } catch {
-            if (!closed) set((prev) => ({ ...prev, [ip]: {} }));
-          }
+          const r = await api.devices
+            .tv(ip === "server" ? "serverStatus" : "status", ip, "")
+            .catch((): Result => ({ error: "Állapot ismeretlen" }));
+          if (closed) return;
+          const checkedAt = Date.now();
+          set((prev) => ({
+            ...prev,
+            [ip]: r.error
+              ? { error: r.error, checkedAt: prev[ip]?.checkedAt }
+              : { ...r, checkedAt },
+          }));
         }),
       );
       running = false;

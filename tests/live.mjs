@@ -9,7 +9,8 @@ const token = randomBytes(32).toString("hex"),
 const calls = [],
   chunks = [],
   errors = [];
-let finished = false;
+let finished = false,
+  statusError = true;
 function listen(server) {
   return new Promise((ok) =>
     server.listen(0, "127.0.0.1", () =>
@@ -62,6 +63,12 @@ const mock = createServer(async (req, res) => {
       services: { Jellyfin: true },
       remote: "",
     });
+  if (
+    statusError &&
+    req.url.endsWith("/devices/tv") &&
+    ["status", "serverStatus"].includes(action)
+  )
+    return res.writeHead(503, { "content-type": "application/json" }).end("{}");
   if (req.url.endsWith("/devices/tv"))
     return send({
       devices: [{ ip: "192.0.2.11", id: "fixture", name: "Test TV" }],
@@ -147,7 +154,27 @@ try {
       errors.push("Credential exposed");
   });
   page.on("dialog", (d) => d.accept());
+  await page.addInitScript(() => {
+    localStorage.lgDevices = JSON.stringify([
+      { ip: "192.0.2.11", id: "fixture", name: "Test TV" },
+    ]);
+  });
   await page.goto(origin);
+  const checkCards = async (label) => {
+    await page.getByText(label, { exact: true }).nth(1).waitFor();
+  };
+  const poll = async (fail) => {
+    statusError = fail;
+    await page.evaluate(() =>
+      document.dispatchEvent(new Event("visibilitychange")),
+    );
+    await checkCards(fail ? "Állapot ismeretlen" : "Elérhető");
+  };
+  await checkCards("Állapot ismeretlen");
+  await poll(false);
+  await poll(true);
+  assert.equal(await page.getByText(/Utolsó sikeres ellenőrzés/).count(), 2);
+  await poll(false);
   const button = (name) =>
     page.getByRole("button", { name, exact: true }).first();
   await button("Szerver").click();

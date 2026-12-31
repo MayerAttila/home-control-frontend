@@ -59,6 +59,7 @@ try {
         assert.equal((await content.boundingBox()).x, bounds.x);
         assert.equal((await content.boundingBox()).width, bounds.width);
       }
+      await page.mouse.move(600, 16);
       await expectRail(false);
       for (const w of [1920, 2560, width]) {
         await page.setViewportSize({ width: w, height: 840 });
@@ -93,6 +94,19 @@ try {
       assert.ok((await settings.boundingBox()).y > 700);
       const box = await toast.boundingBox();
       assert.ok(box.x + box.width > 1240 && box.y + box.height > 700);
+    }
+    if (width < 768) {
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "TV", exact: true })
+        .click();
+      await page.locator("#tv-list").selectOption("demo", { timeout: 3000 });
+      const volume = page
+        .getByRole("button", { name: "Hangosítás", exact: true })
+        .first();
+      await volume.waitFor({ timeout: 3000 });
+      const box = await toast.boundingBox();
+      assert.ok(box.y + box.height <= (await volume.boundingBox()).y);
     }
     const close = toast.getByRole("button", { name: "Értesítés bezárása" });
     const layers = toast.locator("[data-toast-layer]");

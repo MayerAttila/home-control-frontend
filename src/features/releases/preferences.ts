@@ -1,4 +1,4 @@
-type Category = "hun" | "eng";
+type Category = "hun" | "eng" | null;
 const sub =
   /(?:^|[. _\[\]()-])(?:(?:hu|hun|hungarian|magyar)[. _-]?(?:subs?|subbed|subtitles?|felirat(?:os)?)|(?:subs?|subtitles?|felirat)[. _-]?(?:hu|hun|hungarian|magyar)|feliratos)(?=$|[. _\[\]()-])/i;
 export function hungarianSub(name: string) {

@@ -66,6 +66,10 @@ test("nCore categories identify audio separately from subtitle labels", async ()
     "Angol",
   ]);
   assert.equal(preferred(name, "hun"), true);
+  assert.equal(audio("Example.HUN", "eng"), false);
+  assert.equal(audio("Example.ENG", "hun"), true);
+  assert.equal(rank(name, null), rank(name));
+  assert.ok(rank(name, "hun") < rank(name, "eng"));
   assert.equal(hungarianSub(name), false);
   for (const tag of [
     "HUNSUB",

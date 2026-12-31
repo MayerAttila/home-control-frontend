@@ -50,7 +50,8 @@ export function Dashboard({
   const items = [
     ...devices.map((device) => {
       const s = states[device.ip];
-      const online = s?.online ?? found.some((f) => f.ip === device.ip);
+      const online =
+        !s?.error && (s?.online ?? found.some((f) => f.ip === device.ip));
       const power = s?.power;
       const standby = power === "standby" || power === "off";
       return {
@@ -59,17 +60,19 @@ export function Dashboard({
         name: device.name,
         Icon: FiTv,
         online: online && !standby,
-        status: standby
-          ? "Készenlét"
-          : online
-            ? power === "screen_off"
-              ? "Kijelző kikapcsolva"
-              : s?.paired === false
-                ? "Párosítható"
-                : "Elérhető"
-            : !s || scanning
-              ? "Keresés…"
-              : "Nem elérhető",
+        status: s?.error
+          ? "Állapot ismeretlen"
+          : standby
+            ? "Készenlét"
+            : online
+              ? power === "screen_off"
+                ? "Kijelző kikapcsolva"
+                : s?.paired === false
+                  ? "Párosítható"
+                  : "Elérhető"
+              : !s || scanning
+                ? "Keresés…"
+                : "Nem elérhető",
         detail: s?.appId ? (apps[s.appId] ?? s.appId) : device.ip,
         tab: 1,
       };
@@ -79,11 +82,13 @@ export function Dashboard({
       name: "Jellyfin",
       Icon: SiJellyfin,
       online: states.server?.online,
-      status: !states.server
-        ? "Ellenőrzés…"
-        : states.server.online
-          ? "Elérhető"
-          : "Nem elérhető",
+      status: states.server?.error
+        ? "Állapot ismeretlen"
+        : !states.server
+          ? "Ellenőrzés…"
+          : states.server.online
+            ? "Elérhető"
+            : "Nem elérhető",
       detail: "Helyi médiaszerver",
       tab: 2,
       device: undefined,
@@ -130,11 +135,13 @@ export function Dashboard({
             </h1>
             <p className="text-sm text-slate-200">
               {devices.length} tévé ·{" "}
-              {states.server?.online === undefined
-                ? "Szerver ellenőrzése…"
-                : states.server.online
-                  ? "A médiaszerver elérhető"
-                  : "A médiaszerver nem elérhető"}
+              {states.server?.error
+                ? "A médiaszerver állapota ismeretlen"
+                : states.server?.online === undefined
+                  ? "Szerver ellenőrzése…"
+                  : states.server.online
+                    ? "A médiaszerver elérhető"
+                    : "A médiaszerver nem elérhető"}
             </p>
           </div>
         </div>
@@ -192,7 +199,7 @@ export function Dashboard({
               tab,
               favorite,
             }) => {
-              const s = d ? states[d.ip] : undefined;
+              const s = d ? states[d.ip] : states.server;
               const selected = d?.id === remote.selected?.id && !!d;
               return (
                 <article
@@ -220,7 +227,15 @@ export function Dashboard({
                           (online ? "bg-teal-300" : "bg-slate-500")
                         }
                       />
-                      {status}
+                      <span>
+                        <span>{status}</span>
+                        {s?.error && s.checkedAt && (
+                          <small className="block text-slate-400">
+                            Utolsó sikeres ellenőrzés ·{" "}
+                            {new Date(s.checkedAt).toLocaleTimeString("hu-HU")}
+                          </small>
+                        )}
+                      </span>
                     </span>
                     <button
                       aria-pressed={!!favorite}
@@ -324,6 +339,7 @@ export function Dashboard({
                           <div className="flex items-center justify-between rounded-xl bg-black/20 p-1">
                             <button
                               className={icon + " text-teal-300"}
+                              disabled={!!s?.error}
                               aria-label={
                                 online ? "Kikapcsolás" : "Bekapcsolás"
                               }

@@ -585,6 +585,8 @@ export interface components {
         };
         /** Release */
         Release: {
+            /** Categorylanguage */
+            categoryLanguage?: ("hun" | "eng") | null;
             /** Id */
             id: string;
             /** Kind */

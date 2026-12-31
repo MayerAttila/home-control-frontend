@@ -19,6 +19,7 @@ const stages: Record<string, string> = {
   unmatched: "Nem sikerült azonosítani",
   failed: "Jellyfin nem elérhető",
   ready: "Lejátszható",
+  removed: "Nincs igazolt médiatári egyezés",
 };
 function Play({ job }: { job: Job }) {
   const [id, set] = useState("");
@@ -121,23 +122,26 @@ export function ReleaseJobs({
       {rows.map((j) => {
         const paused = /^(stopped|paused)/.test(j.state || "");
         const active = j.state && !paused;
-        const phase = !j.state
-          ? "Nincs kapcsolat"
-          : paused
-            ? "Szünetel"
-            : /error|missingFiles/i.test(j.state)
-              ? "Hiba"
-              : j.state === "moving"
-                ? "Áthelyezés"
-                : j.state.startsWith("queued")
-                  ? "Sorban"
-                  : j.state.startsWith("checking")
-                    ? "Ellenőrzés"
-                    : j.progress === 1
-                      ? "Seedelés alatt"
-                      : j.state === "stalledDL"
-                        ? "Várakozás"
-                        : "Letöltés";
+        const phase =
+          j.state === "removed"
+            ? "Torrent eltávolítva"
+            : !j.state
+              ? "Nincs kapcsolat"
+              : paused
+                ? "Szünetel"
+                : /error|missingFiles/i.test(j.state)
+                  ? "Hiba"
+                  : j.state === "moving"
+                    ? "Áthelyezés"
+                    : j.state.startsWith("queued")
+                      ? "Sorban"
+                      : j.state.startsWith("checking")
+                        ? "Ellenőrzés"
+                        : j.progress === 1
+                          ? "Seedelés alatt"
+                          : j.state === "stalledDL"
+                            ? "Várakozás"
+                            : "Letöltés";
         return (
           <article
             id={"job-" + j.id}
@@ -149,7 +153,7 @@ export function ReleaseJobs({
           >
             <header className="flex items-center gap-2">
               <h3 className="min-w-0 flex-1 break-all font-medium">{j.name}</h3>
-              {j.state && (
+              {j.state && j.state !== "removed" && (
                 <button
                   className={button}
                   aria-label={active ? "Szüneteltetés" : "Folytatás"}
