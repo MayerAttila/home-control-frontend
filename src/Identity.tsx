@@ -31,6 +31,7 @@ type User = {
   sessions?: number;
 };
 type Result = {
+  code?: string;
   user?: User | null;
   users?: User[];
   profiles?: { id: string; name: string; admin: boolean }[];
@@ -58,7 +59,7 @@ async function call(op: string, data: object = {}): Promise<Result> {
       op,
       ...data,
     }) as Promise<Result>;
-    if (!["login", "logout", "me"].includes(op)) return await request;
+    if (!["login", "logout", "me", "reset"].includes(op)) return await request;
     return await Promise.race([
       request,
       new Promise<Result>((resolve) => {
@@ -82,6 +83,19 @@ export function signOut() {
   window.dispatchEvent(new Event("hc-sign-out"));
 }
 export function Identity({ children }: { children: ReactNode }) {
+  const [remember, keep] = useState(false),
+    [reset, mode] = useState(false),
+    [code, enter] = useState(""),
+    [again, repeat] = useState(""),
+    [shown, reveal] = useState(false);
+  function toggle(next: boolean) {
+    mode(next);
+    pass("");
+    repeat("");
+    enter("");
+    warn("");
+    reveal(false);
+  }
   const [attempt, recheck] = useState(0);
   const [ready, set] = useState(false),
     [name, rename] = useState(""),
@@ -142,6 +156,8 @@ export function Identity({ children }: { children: ReactNode }) {
       set(false);
       wait(true);
       rename("");
+      keep(false);
+      reveal(false);
       pass("");
       warn("");
       current = undefined;
@@ -178,7 +194,22 @@ export function Identity({ children }: { children: ReactNode }) {
           if (busy) return;
           wait(true);
           warn("");
-          const r = await call("login", { name, password });
+          if (reset) {
+            if (password !== again) {
+              warn("A két jelszó eltér.");
+              wait(false);
+              return;
+            }
+            const result = await call("reset", { name, password, code });
+            if (result.error) warn(result.error);
+            else {
+              toggle(false);
+              warn("Jelszó módosítva. Jelentkezz be az új jelszóval.");
+            }
+            wait(false);
+            return;
+          }
+          const r = await call("login", { name, password, remember });
           pass("");
           if (r.user) recheck((n) => n + 1);
           else {
@@ -199,17 +230,79 @@ export function Identity({ children }: { children: ReactNode }) {
             onChange={(e) => rename(e.target.value)}
           />
         </label>
+        {reset && (
+          <div className="space-y-2">
+            <p className="text-sm text-slate-300">
+              Kérj az admintól egy 15 percig érvényes helyreállító kódot.
+            </p>
+            <details className="text-sm text-slate-400">
+              <summary>Én vagyok az admin</summary>A Jetson SSH-termináljában
+              futtasd ezt a parancsot, majd írd be a felhasználónevedet.
+              <code className="mt-2 block break-all select-all">
+                cd ~/.local/share/home-control/api &amp;&amp; (set -a &amp;&amp;
+                . ~/.config/home-control/https/django.env &amp;&amp;
+                venv/bin/python identity.py recovery)
+              </code>
+            </details>
+            <label className="block">
+              Helyreállító kód
+              <input
+                required
+                autoComplete="one-time-code"
+                className={input + " mt-2 w-full"}
+                value={code}
+                onChange={(e) => enter(e.target.value)}
+              />
+            </label>
+          </div>
+        )}
         <label className="block">
-          Jelszó
+          {reset ? "Új jelszó (legalább 8 karakter)" : "Jelszó"}
           <input
-            autoComplete="current-password"
+            autoComplete={reset ? "new-password" : "current-password"}
             required
-            type="password"
+            minLength={reset ? 8 : undefined}
+            type={shown ? "text" : "password"}
             className={input + " mt-2 w-full"}
             value={password}
             onChange={(e) => pass(e.target.value)}
           />
         </label>
+        {reset && (
+          <label className="block">
+            Új jelszó újra
+            <input
+              required
+              autoComplete="new-password"
+              type={shown ? "text" : "password"}
+              className={input + " mt-2 w-full"}
+              value={again}
+              onChange={(e) => repeat(e.target.value)}
+            />
+          </label>
+        )}
+        <div className="flex flex-wrap gap-3 text-sm text-slate-300">
+          {!reset && (
+            <label>
+              <input
+                className="accent-teal-300"
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => keep(e.target.checked)}
+              />{" "}
+              Emlékezz rám kijelentkezésig
+            </label>
+          )}
+          <label>
+            <input
+              type="checkbox"
+              className="accent-teal-300"
+              checked={shown}
+              onChange={(e) => reveal(e.target.checked)}
+            />{" "}
+            Jelszó mutatása
+          </label>
+        </div>
         {error && (
           <p role="alert" className="text-amber-200">
             {error}
@@ -219,7 +312,19 @@ export function Identity({ children }: { children: ReactNode }) {
           disabled={busy}
           className="w-full rounded-xl bg-teal-300 p-3 font-semibold text-slate-950 disabled:opacity-50"
         >
-          {busy ? "Kapcsolódás…" : "Bejelentkezés"}
+          {busy
+            ? "Kapcsolódás…"
+            : reset
+              ? "Új jelszó mentése"
+              : "Bejelentkezés"}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          className="w-full text-sm text-teal-300"
+          onClick={() => toggle(!reset)}
+        >
+          {reset ? "Vissza a belépéshez" : "Elfelejtettem a jelszavam"}
         </button>
       </form>
     </main>
@@ -436,7 +541,7 @@ export function Users() {
           ) : (
             <p>Teljes hozzáférés minden oldalhoz.</p>
           )}
-          <p role="status" className="text-amber-200">
+          <p role="status" className="select-text break-all text-amber-200">
             {message}
           </p>
           <div className="flex flex-wrap gap-3">
@@ -457,6 +562,22 @@ export function Users() {
             >
               Mentés
             </button>
+            {u.id && u.enabled && (
+              <button
+                className={button}
+                disabled={busy}
+                onClick={async () => {
+                  const r = await call("recovery", { id: u.id });
+                  say(
+                    r.code
+                      ? "Helyreállító kód (" + u.name + ", 15 perc) " + r.code
+                      : r.error || "Nem sikerült kódot kérni.",
+                  );
+                }}
+              >
+                Helyreállító kód
+              </button>
+            )}
             {u.id && !self && (
               <button
                 className={button}
