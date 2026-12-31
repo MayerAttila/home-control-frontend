@@ -52,13 +52,30 @@ export function right(i: number) {
   );
 }
 async function call(op: string, data: object = {}): Promise<Result> {
+  let timer: number | undefined;
   try {
-    return (await window.library.request("identity", {
+    const request = window.library.request("identity", {
       op,
       ...data,
-    })) as Result;
+    }) as Promise<Result>;
+    if (op !== "login" && op !== "me") return await request;
+    return await Promise.race([
+      request,
+      new Promise<Result>((resolve) => {
+        timer = window.setTimeout(
+          () =>
+            resolve({
+              error:
+                "A kapcsolódás időtúllépés miatt megszakadt. Próbáld újra.",
+            }),
+          15000,
+        );
+      }),
+    ]);
   } catch {
     return { error: "A Jetson nem elérhető." };
+  } finally {
+    window.clearTimeout(timer);
   }
 }
 export async function signOut() {
@@ -70,6 +87,7 @@ export async function signOut() {
   location.reload();
 }
 export function Identity({ children }: { children: ReactNode }) {
+  const [attempt, recheck] = useState(0);
   const [ready, set] = useState(false),
     [name, rename] = useState(""),
     [password, pass] = useState(""),
@@ -109,11 +127,16 @@ export function Identity({ children }: { children: ReactNode }) {
         await restoreHousehold();
       if (alive) set(true);
     }
-    void check();
+    void check().catch(() => {
+      if (alive) {
+        warn("A profil betöltése nem sikerült. Próbáld újra.");
+        wait(false);
+      }
+    });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [attempt]);
   useEffect(() => {
     if (!ready || !current) return;
     const t = setInterval(async () => {
@@ -129,11 +152,12 @@ export function Identity({ children }: { children: ReactNode }) {
         className="w-full max-w-sm space-y-5 rounded-3xl border border-white/10 bg-[#151f2f] p-7"
         onSubmit={async (e) => {
           e.preventDefault();
+          if (busy) return;
           wait(true);
           warn("");
           const r = await call("login", { name, password });
           pass("");
-          if (r.user) location.reload();
+          if (r.user) recheck((n) => n + 1);
           else {
             warn(r.error || "Nem sikerült belépni.");
             wait(false);
