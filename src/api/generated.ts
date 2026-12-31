@@ -525,7 +525,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "libraryUpload" | "personal" | "profile" | "login" | "check" | "cancelLogin" | "logout" | "selectProfile" | "overview" | "browse" | "nowPlaying" | "seriesInventory" | "discoverIds" | "poster" | "favorite" | "episodes" | "subtitle" | "playItem" | "progress" | "cast" | "serverStatus" | "webosOnline" | "refresh";
+            action: "libraryUpload" | "personal" | "profile" | "login" | "check" | "cancelLogin" | "logout" | "selectProfile" | "overview" | "browse" | "nowPlaying" | "seriesInventory" | "discoverIds" | "poster" | "favorite" | "episodes" | "subtitle" | "playItem" | "progress" | "cast" | "storage" | "importAccess" | "serverStatus" | "webosOnline" | "refresh";
             /** Input */
             input?: {
                 [key: string]: unknown;

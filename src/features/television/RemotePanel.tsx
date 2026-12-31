@@ -1,3 +1,4 @@
+import { saveHousehold } from "../../household";
 import { api } from "../../platform";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -177,6 +178,7 @@ export function RemotePanel({
   }
   function store(items: Shortcut[]) {
     localStorage.setItem(storage, JSON.stringify(items));
+    void saveHousehold();
     save(items);
   }
   const id = info.appId;

@@ -1,3 +1,4 @@
+import { saveHousehold } from "./household";
 import { Inbox } from "./features/calendar/Inbox";
 import { Settings } from "./features/settings/Settings";
 import { MobileNav } from "./MobileNav";
@@ -75,6 +76,7 @@ export default function App() {
   const [room, setRoom] = useState(() => localStorage.room || "");
   function rename(value: string) {
     localStorage.room = value;
+    void saveHousehold();
     setRoom(value);
   }
   const remote = useTelevision({ visible: tab <= 1 });

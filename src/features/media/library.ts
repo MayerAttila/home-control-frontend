@@ -43,6 +43,9 @@ export type ImportState = {
   message?: string;
 };
 export type Reply = {
+  revision?: number;
+  values?: Record<string, string>;
+  role?: "admin";
   acquisition?:
     "new" | "available" | "manual" | "pending" | "requested" | "partial";
   profiles?: { id: string; name: string }[];

@@ -1,3 +1,4 @@
+import { saveHousehold } from "../../household";
 import { api } from "../../platform";
 import { useEffect, useState } from "react";
 import { type Device, type Result } from "../../services/desktop";
@@ -20,6 +21,7 @@ export function useDashboard(
   function update(id: string, value: Pref) {
     const next = { ...prefs, [id]: { ...prefs[id], ...value } };
     localStorage.homeDevices = JSON.stringify(next);
+    void saveHousehold();
     save(next);
   }
   const ips = devices

@@ -1,3 +1,4 @@
+import { useHousehold } from "../../household";
 import { MicrophonePanel } from "../microphone/MicrophonePanel";
 import type { useMicrophone } from "../microphone/useMicrophone";
 import { useState, type ReactNode } from "react";
@@ -124,6 +125,7 @@ export function Settings({
   } = useService<{ server?: Status; error?: string }>("jetson", true, 30000);
   const [busy, wait] = useState(false),
     [message, say] = useState("");
+  const household = useHousehold();
   const active = account?.profiles?.find((p) => p.id === account.active);
   const ready = !!prefs.owner && prefs.owner === account?.active;
   async function apply(fn: () => Promise<string>) {
@@ -155,7 +157,9 @@ export function Settings({
                   <p className="truncate text-xl font-semibold">
                     {active.name}
                   </p>
-                  <p className="text-sm text-slate-400">Jellyfin</p>
+                  <p className="text-sm text-slate-400">
+                    {household || "Jellyfin"}
+                  </p>
                 </div>
               </div>
             )}

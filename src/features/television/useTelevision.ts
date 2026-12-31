@@ -1,3 +1,4 @@
+import { saveHousehold } from "../../household";
 import { api } from "../../platform";
 import { useState, useEffect } from "react";
 import {
@@ -84,6 +85,7 @@ export function useTelevision({ visible }: { visible: boolean }) {
         localStorage.lgDevices = JSON.stringify(next);
         setId(device.id);
         localStorage.lgSelected = device.id;
+        void saveHousehold();
       }
     } catch {
       setResult({
@@ -104,6 +106,7 @@ export function useTelevision({ visible }: { visible: boolean }) {
     send,
     setId: (value: string) => {
       localStorage.lgSelected = value;
+      void saveHousehold();
       setId(value);
     },
   };

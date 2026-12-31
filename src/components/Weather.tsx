@@ -1,3 +1,4 @@
+import { saveHousehold } from "../household";
 import { api, platform, capabilities, preview } from "../platform";
 import { useEffect, useState } from "react";
 import {
@@ -150,6 +151,7 @@ export function Weather({ visible }: { visible: boolean }) {
     if (automaticMode) localStorage.removeItem(key);
     else if (p) localStorage.setItem(key, JSON.stringify(p));
     else localStorage.removeItem(key);
+    void saveHousehold();
     select(p);
     set(undefined);
     fail("");
