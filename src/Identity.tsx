@@ -98,12 +98,14 @@ export function signOut() {
 export function Identity({ children }: { children: ReactNode }) {
   const [remember, keep] = useState(false),
     [mailNote, inform] = useState(""),
+    [manual, useCode] = useState(false),
     [reset, mode] = useState(false),
     [code, enter] = useState(""),
     [again, repeat] = useState(""),
     [shown, reveal] = useState(false);
   function toggle(next: boolean) {
     mode(next);
+    useCode(false);
     inform("");
     pass("");
     repeat("");
@@ -209,6 +211,16 @@ export function Identity({ children }: { children: ReactNode }) {
           if (busy) return;
           wait(true);
           warn("");
+          if (reset && !manual) {
+            const r = await call("emailRecovery", { name });
+            if (r.error) warn(r.error);
+            else
+              inform(
+                "Ha a fiókhoz tartozik e-mail-cím, elküldjük rá a hivatkozást. Ellenőrizd a levélszemét mappát is.",
+              );
+            wait(false);
+            return;
+          }
           if (reset) {
             if (password !== again) {
               warn("A két jelszó eltér.");
@@ -247,8 +259,9 @@ export function Identity({ children }: { children: ReactNode }) {
             <div className="flex gap-3">
               <FiKey className="mt-1 size-4 shrink-0 text-teal-300" />
               <p>
-                Add meg a felhasználónevedet, majd kérj e-mailben egy egyszer
-                használható kódot. A kód 15 percig érvényes.
+                {manual
+                  ? "Írd be az admintól kapott kódot és az új jelszavadat."
+                  : "A levél gombját ezen a laptopon nyisd meg 15 percen belül. A Home Control maradjon megnyitva."}
               </p>
             </div>
             <details className="mt-2 pl-7 text-xs leading-5">
@@ -277,90 +290,77 @@ export function Identity({ children }: { children: ReactNode }) {
         </label>
         {reset && (
           <>
-            <button
-              type="button"
-              className="w-full rounded-xl border border-teal-300/40 py-3 text-teal-200 hover:bg-teal-300/10 disabled:opacity-50"
-              disabled={busy || !name.trim()}
-              onClick={async () => {
-                wait(true);
-                warn("");
-                inform("");
-                const r = await call("emailRecovery", { name });
-                if (r.error) warn(r.error);
-                else
-                  inform(
-                    "Ha a fiókhoz tartozik e-mail-cím, elküldjük rá a kódot. Ellenőrizd a levélszemét mappát is. Új kódot egy perc múlva kérhetsz.",
-                  );
-                wait(false);
-              }}
-            >
-              Kód kérése e-mailben
-            </button>
-            {mailNote && (
-              <p role="status" className="text-sm text-teal-200">
-                {mailNote}
-              </p>
+            {manual && (
+              <label className="block text-slate-300">
+                Helyreállító kód
+                <input
+                  required
+                  autoComplete="one-time-code"
+                  className={field}
+                  value={code}
+                  onChange={(e) => enter(e.target.value)}
+                />
+              </label>
             )}
-            <label className="block text-slate-300">
-              Helyreállító kód
-              <input
-                required
-                autoComplete="one-time-code"
-                className={field}
-                value={code}
-                onChange={(e) => enter(e.target.value)}
-              />
-            </label>
           </>
         )}
-        <div>
-          <label htmlFor="hc-password" className="text-slate-300">
-            {reset ? "Új jelszó" : "Jelszó"}
-          </label>
-          <div className="relative">
-            <input
-              id="hc-password"
-              autoComplete={reset ? "new-password" : "current-password"}
-              required
-              minLength={reset ? 8 : undefined}
-              type={shown ? "text" : "password"}
-              className={field + " pr-12"}
-              placeholder={reset ? "Legalább 8 karakter" : undefined}
-              value={password}
-              onChange={(e) => pass(e.target.value)}
-            />
-            <button
-              type="button"
-              className="absolute inset-y-0 right-0 grid w-12 place-items-center text-slate-400 hover:text-teal-300"
-              aria-label={shown ? "Jelszó elrejtése" : "Jelszó mutatása"}
-              onClick={() => reveal(!shown)}
-            >
-              {shown ? <FiEyeOff size={18} /> : <FiEye size={18} />}
-            </button>
-          </div>
-        </div>
-        {reset ? (
-          <label className="block text-slate-300">
-            Új jelszó újra
-            <input
-              required
-              autoComplete="new-password"
-              type={shown ? "text" : "password"}
-              className={field}
-              value={again}
-              onChange={(e) => repeat(e.target.value)}
-            />
-          </label>
-        ) : (
-          <label className="flex cursor-pointer items-center gap-2.5 text-slate-300">
-            <input
-              className="size-4 accent-teal-300"
-              type="checkbox"
-              checked={remember}
-              onChange={(e) => keep(e.target.checked)}
-            />
-            Emlékezz rám kijelentkezésig
-          </label>
+        {(!reset || manual) && (
+          <>
+            <div>
+              <label htmlFor="hc-password" className="text-slate-300">
+                {reset ? "Új jelszó" : "Jelszó"}
+              </label>
+              <div className="relative">
+                <input
+                  id="hc-password"
+                  autoComplete={reset ? "new-password" : "current-password"}
+                  required
+                  minLength={reset ? 8 : undefined}
+                  type={shown ? "text" : "password"}
+                  className={field + " pr-12"}
+                  placeholder={reset ? "Legalább 8 karakter" : undefined}
+                  value={password}
+                  onChange={(e) => pass(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="absolute inset-y-0 right-0 grid w-12 place-items-center text-slate-400 hover:text-teal-300"
+                  aria-label={shown ? "Jelszó elrejtése" : "Jelszó mutatása"}
+                  onClick={() => reveal(!shown)}
+                >
+                  {shown ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                </button>
+              </div>
+            </div>
+            {reset ? (
+              <label className="block text-slate-300">
+                Új jelszó újra
+                <input
+                  required
+                  autoComplete="new-password"
+                  type={shown ? "text" : "password"}
+                  className={field}
+                  value={again}
+                  onChange={(e) => repeat(e.target.value)}
+                />
+              </label>
+            ) : (
+              <label className="flex cursor-pointer items-center gap-2.5 text-slate-300">
+                <input
+                  className="size-4 accent-teal-300"
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => keep(e.target.checked)}
+                />
+                Emlékezz rám kijelentkezésig
+              </label>
+            )}
+          </>
+        )}
+        {mailNote && (
+          <p role="status" className="text-teal-200">
+            {mailNote}
+          </p>
         )}
         {error && (
           <p role="alert" className="text-amber-200">
@@ -375,7 +375,9 @@ export function Identity({ children }: { children: ReactNode }) {
           {busy
             ? "Kapcsolódás…"
             : reset
-              ? "Új jelszó mentése"
+              ? manual
+                ? "Új jelszó mentése"
+                : "Hivatkozás kérése e-mailben"
               : "Bejelentkezés"}
           {busy ? (
             <FiLoader className="animate-spin" />
@@ -383,6 +385,24 @@ export function Identity({ children }: { children: ReactNode }) {
             <FiArrowRight size={17} />
           )}
         </button>
+        {reset && (
+          <button
+            type="button"
+            id="manual-code"
+            disabled={busy}
+            className="w-full text-slate-300 hover:underline"
+            onClick={() => {
+              useCode(!manual);
+              warn("");
+              inform("");
+              enter("");
+              pass("");
+              repeat("");
+            }}
+          >
+            {manual ? "Inkább e-mailt kérek" : "Van adminisztrátori kódom"}
+          </button>
+        )}
         <button
           type="button"
           disabled={busy}
