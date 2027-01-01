@@ -1,7 +1,18 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { FiShield, FiUsers } from "react-icons/fi";
+import {
+  FiHome,
+  FiUsers,
+  FiEye,
+  FiEyeOff,
+  FiArrowRight,
+  FiArrowLeft,
+  FiKey,
+  FiLoader,
+} from "react-icons/fi";
 import { resetHousehold, restoreHousehold } from "./household";
 import { button, input } from "./features/media/library";
+const field =
+  "mt-2 block h-12 w-full rounded-xl border border-slate-600/80 bg-slate-950/45 px-3 text-base text-white outline-none transition focus:border-teal-300 focus:ring-2 focus:ring-teal-300/15";
 const pages = [
   "overview",
   "tv",
@@ -186,9 +197,9 @@ export function Identity({ children }: { children: ReactNode }) {
   }, [ready]);
   if (ready) return children;
   return (
-    <main className="grid min-h-dvh place-items-center p-5">
+    <main className="grid min-h-dvh place-items-center bg-[radial-gradient(ellipse_at_top,#103337,transparent_65%)] px-4 py-4">
       <form
-        className="w-full max-w-sm space-y-5 rounded-3xl border border-white/10 bg-[#151f2f] p-7"
+        className="w-full max-w-[420px] space-y-4 rounded-3xl border border-white/10 bg-[#131d2b] p-6 text-sm font-medium shadow-2xl shadow-black/30 sm:p-7 [&_button]:cursor-pointer"
         onSubmit={async (e) => {
           e.preventDefault();
           if (busy) return;
@@ -218,91 +229,109 @@ export function Identity({ children }: { children: ReactNode }) {
           }
         }}
       >
-        <FiShield className="size-9 text-teal-300" />
-        <h1 className="text-2xl font-semibold">Home Control</h1>
-        <label className="block">
-          Felhasználónév
-          <input
-            autoComplete="username"
-            required
-            className={input + " mt-2 w-full"}
-            value={name}
-            onChange={(e) => rename(e.target.value)}
-          />
-        </label>
+        <header className="space-y-4">
+          <div className="flex items-center gap-3 text-lg font-semibold">
+            <FiHome className="size-10 rounded-xl bg-teal-300 p-2 text-slate-950" />
+            Home Control
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {reset ? "Jelszó helyreállítása" : "Bejelentkezés"}
+          </h1>
+        </header>
         {reset && (
-          <div className="space-y-2">
-            <p className="text-sm text-slate-300">
-              Kérj az admintól egy 15 percig érvényes helyreállító kódot.
-            </p>
-            <details className="text-sm text-slate-400">
-              <summary>Én vagyok az admin</summary>A Jetson SSH-termináljában
-              futtasd ezt a parancsot, majd írd be a felhasználónevedet.
-              <code className="mt-2 block break-all select-all">
+          <div className="rounded-2xl bg-teal-300/5 p-4 text-slate-300">
+            <div className="flex gap-3">
+              <FiKey className="mt-1 size-4 shrink-0 text-teal-300" />
+              <p>
+                Kérj egyszer használható kódot az admintól. A kód 15 percig
+                érvényes.
+              </p>
+            </div>
+            <details className="mt-2 pl-7 text-xs leading-5">
+              <summary className="cursor-pointer text-teal-300">
+                Én vagyok az admin
+              </summary>
+              Futtasd a Jetson SSH-termináljában, majd add meg a
+              felhasználónevedet.
+              <code className="mt-2 block select-all break-all rounded-lg bg-slate-950/60 p-2">
                 cd ~/.local/share/home-control/api &amp;&amp; (set -a &amp;&amp;
                 . ~/.config/home-control/https/django.env &amp;&amp;
                 venv/bin/python identity.py recovery)
               </code>
             </details>
-            <label className="block">
-              Helyreállító kód
-              <input
-                required
-                autoComplete="one-time-code"
-                className={input + " mt-2 w-full"}
-                value={code}
-                onChange={(e) => enter(e.target.value)}
-              />
-            </label>
           </div>
         )}
-        <label className="block">
-          {reset ? "Új jelszó (legalább 8 karakter)" : "Jelszó"}
+        <label className="block text-slate-300">
+          Felhasználónév
           <input
-            autoComplete={reset ? "new-password" : "current-password"}
+            autoComplete="username"
             required
-            minLength={reset ? 8 : undefined}
-            type={shown ? "text" : "password"}
-            className={input + " mt-2 w-full"}
-            value={password}
-            onChange={(e) => pass(e.target.value)}
+            className={field}
+            value={name}
+            onChange={(e) => rename(e.target.value)}
           />
         </label>
         {reset && (
-          <label className="block">
+          <label className="block text-slate-300">
+            Helyreállító kód
+            <input
+              required
+              autoComplete="one-time-code"
+              className={field}
+              value={code}
+              onChange={(e) => enter(e.target.value)}
+            />
+          </label>
+        )}
+        <div>
+          <label htmlFor="hc-password" className="text-slate-300">
+            {reset ? "Új jelszó" : "Jelszó"}
+          </label>
+          <div className="relative">
+            <input
+              id="hc-password"
+              autoComplete={reset ? "new-password" : "current-password"}
+              required
+              minLength={reset ? 8 : undefined}
+              type={shown ? "text" : "password"}
+              className={field + " pr-12"}
+              placeholder={reset ? "Legalább 8 karakter" : undefined}
+              value={password}
+              onChange={(e) => pass(e.target.value)}
+            />
+            <button
+              type="button"
+              className="absolute inset-y-0 right-0 grid w-12 place-items-center text-slate-400 hover:text-teal-300"
+              aria-label={shown ? "Jelszó elrejtése" : "Jelszó mutatása"}
+              onClick={() => reveal(!shown)}
+            >
+              {shown ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+            </button>
+          </div>
+        </div>
+        {reset ? (
+          <label className="block text-slate-300">
             Új jelszó újra
             <input
               required
               autoComplete="new-password"
               type={shown ? "text" : "password"}
-              className={input + " mt-2 w-full"}
+              className={field}
               value={again}
               onChange={(e) => repeat(e.target.value)}
             />
           </label>
-        )}
-        <div className="flex flex-wrap gap-3 text-sm text-slate-300">
-          {!reset && (
-            <label>
-              <input
-                className="accent-teal-300"
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => keep(e.target.checked)}
-              />{" "}
-              Emlékezz rám kijelentkezésig
-            </label>
-          )}
-          <label>
+        ) : (
+          <label className="flex cursor-pointer items-center gap-2.5 text-slate-300">
             <input
+              className="size-4 accent-teal-300"
               type="checkbox"
-              className="accent-teal-300"
-              checked={shown}
-              onChange={(e) => reveal(e.target.checked)}
-            />{" "}
-            Jelszó mutatása
+              checked={remember}
+              onChange={(e) => keep(e.target.checked)}
+            />
+            Emlékezz rám kijelentkezésig
           </label>
-        </div>
+        )}
         {error && (
           <p role="alert" className="text-amber-200">
             {error}
@@ -310,20 +339,28 @@ export function Identity({ children }: { children: ReactNode }) {
         )}
         <button
           disabled={busy}
-          className="w-full rounded-xl bg-teal-300 p-3 font-semibold text-slate-950 disabled:opacity-50"
+          type="submit"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-300 font-semibold text-slate-950 transition hover:bg-teal-200 disabled:opacity-60"
         >
           {busy
             ? "Kapcsolódás…"
             : reset
               ? "Új jelszó mentése"
               : "Bejelentkezés"}
+          {busy ? (
+            <FiLoader className="animate-spin" />
+          ) : (
+            <FiArrowRight size={17} />
+          )}
         </button>
         <button
           type="button"
           disabled={busy}
-          className="w-full text-sm text-teal-300"
+          id="toggle-recovery"
+          className="flex w-full items-center justify-center gap-2 text-sm text-teal-300 hover:underline"
           onClick={() => toggle(!reset)}
         >
+          {reset && <FiArrowLeft />}
           {reset ? "Vissza a belépéshez" : "Elfelejtettem a jelszavam"}
         </button>
       </form>
