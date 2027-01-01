@@ -32,6 +32,7 @@ const labels = [
   "Beállítások",
 ];
 type User = {
+  email?: string;
   id?: string;
   name: string;
   role: string;
@@ -70,7 +71,8 @@ async function call(op: string, data: object = {}): Promise<Result> {
       op,
       ...data,
     }) as Promise<Result>;
-    if (!["login", "logout", "me", "reset"].includes(op)) return await request;
+    if (!["login", "logout", "me", "reset", "emailRecovery"].includes(op))
+      return await request;
     return await Promise.race([
       request,
       new Promise<Result>((resolve) => {
@@ -95,12 +97,14 @@ export function signOut() {
 }
 export function Identity({ children }: { children: ReactNode }) {
   const [remember, keep] = useState(false),
+    [mailNote, inform] = useState(""),
     [reset, mode] = useState(false),
     [code, enter] = useState(""),
     [again, repeat] = useState(""),
     [shown, reveal] = useState(false);
   function toggle(next: boolean) {
     mode(next);
+    inform("");
     pass("");
     repeat("");
     enter("");
@@ -243,8 +247,8 @@ export function Identity({ children }: { children: ReactNode }) {
             <div className="flex gap-3">
               <FiKey className="mt-1 size-4 shrink-0 text-teal-300" />
               <p>
-                Kérj egyszer használható kódot az admintól. A kód 15 percig
-                érvényes.
+                Add meg a felhasználónevedet, majd kérj e-mailben egy egyszer
+                használható kódot. A kód 15 percig érvényes.
               </p>
             </div>
             <details className="mt-2 pl-7 text-xs leading-5">
@@ -272,16 +276,42 @@ export function Identity({ children }: { children: ReactNode }) {
           />
         </label>
         {reset && (
-          <label className="block text-slate-300">
-            Helyreállító kód
-            <input
-              required
-              autoComplete="one-time-code"
-              className={field}
-              value={code}
-              onChange={(e) => enter(e.target.value)}
-            />
-          </label>
+          <>
+            <button
+              type="button"
+              className="w-full rounded-xl border border-teal-300/40 py-3 text-teal-200 hover:bg-teal-300/10 disabled:opacity-50"
+              disabled={busy || !name.trim()}
+              onClick={async () => {
+                wait(true);
+                warn("");
+                inform("");
+                const r = await call("emailRecovery", { name });
+                if (r.error) warn(r.error);
+                else
+                  inform(
+                    "Ha a fiókhoz tartozik e-mail-cím, elküldjük rá a kódot. Ellenőrizd a levélszemét mappát is. Új kódot egy perc múlva kérhetsz.",
+                  );
+                wait(false);
+              }}
+            >
+              Kód kérése e-mailben
+            </button>
+            {mailNote && (
+              <p role="status" className="text-sm text-teal-200">
+                {mailNote}
+              </p>
+            )}
+            <label className="block text-slate-300">
+              Helyreállító kód
+              <input
+                required
+                autoComplete="one-time-code"
+                className={field}
+                value={code}
+                onChange={(e) => enter(e.target.value)}
+              />
+            </label>
+          </>
         )}
         <div>
           <label htmlFor="hc-password" className="text-slate-300">
@@ -450,6 +480,16 @@ export function Users() {
                 className={input + " w-full"}
                 value={password}
                 onChange={(e) => pass(e.target.value)}
+              />
+            </label>
+            <label className="sm:col-span-2">
+              Helyreállítási e-mail-cím
+              <input
+                type="email"
+                autoComplete="off"
+                className={input + " w-full"}
+                value={u.email || ""}
+                onChange={(e) => edit({ ...u, email: e.target.value })}
               />
             </label>
             <label>
