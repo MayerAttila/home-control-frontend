@@ -137,7 +137,12 @@ export default function App() {
                 )}
               </header>
               {!capabilities.desktop && (
-                <MobileNav pages={pages} tab={tab} open={open} />
+                <MobileNav
+                  allowed={right}
+                  pages={pages}
+                  tab={tab}
+                  open={open}
+                />
               )}
               <nav
                 className={

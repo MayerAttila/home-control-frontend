@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { FiMoreHorizontal, FiX } from "react-icons/fi";
 import type { IconType } from "react-icons";
 export function MobileNav({
+  allowed,
   pages,
   tab,
   open,
 }: {
+  allowed: (index: number) => number;
   pages: readonly (readonly [string, IconType])[];
   tab: number;
   open: (i: number) => void;
@@ -31,7 +33,15 @@ export function MobileNav({
     setMore(false);
     window.scrollTo(0, 0);
   }, [tab]);
-  const primary = [0, 1, 2, 4];
+  const visible = [
+    0,
+    1,
+    2,
+    4,
+    ...pages.map((_, i) => i).filter((i) => ![0, 1, 2, 4].includes(i)),
+  ].filter((i) => allowed(i) > 0);
+  const primary = visible.length <= 5 ? visible : visible.slice(0, 4);
+  const extra = visible.slice(primary.length);
   function item(i: number) {
     const [label, Icon] = pages[i];
     return (
@@ -39,16 +49,19 @@ export function MobileNav({
         key={i}
         aria-label={label}
         aria-current={tab === i ? "page" : undefined}
-        className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium text-slate-400 aria-[current=page]:bg-teal-300/10 aria-[current=page]:text-teal-200"
+        className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl min-w-0 text-[11px] font-medium text-slate-400 aria-[current=page]:bg-teal-300/10 aria-[current=page]:text-teal-200"
         onClick={() => {
           open(i);
           setMore(false);
         }}
       >
         <Icon className="size-[21px]" />
-        {({ 0: "Otthon", 1: "TV", 4: "Felfedezés" } as Record<number, string>)[
-          i
-        ] || label}
+        {(
+          { 0: "Otthon", 1: "TV", 4: "Felfedezés", 7: "Fiókok" } as Record<
+            number,
+            string
+          >
+        )[i] || label}
       </button>
     );
   }
@@ -64,29 +77,31 @@ export function MobileNav({
           id="more-pages"
           className="grid gap-1 border-b border-white/10 py-2 grid-cols-3"
         >
-          {[3, 5, 6].map(item)}
+          {extra.map(item)}
         </div>
       )}
-      <div className="grid grid-cols-5 gap-1">
+      <div className="grid auto-cols-fr grid-flow-col gap-1">
         {primary.map(item)}
-        <button
-          aria-expanded={more}
-          aria-controls="more-pages"
-          className={
-            "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] " +
-            (more || !primary.includes(tab)
-              ? "bg-teal-300/10 text-teal-200"
-              : "text-slate-400")
-          }
-          onClick={() => setMore(!more)}
-        >
-          {more ? (
-            <FiX className="size-5" />
-          ) : (
-            <FiMoreHorizontal className="size-5" />
-          )}
-          Továbbiak
-        </button>
+        {extra.length > 0 && (
+          <button
+            aria-expanded={more}
+            aria-controls="more-pages"
+            className={
+              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] " +
+              (more || !primary.includes(tab)
+                ? "bg-teal-300/10 text-teal-200"
+                : "text-slate-400")
+            }
+            onClick={() => setMore(!more)}
+          >
+            {more ? (
+              <FiX className="size-5" />
+            ) : (
+              <FiMoreHorizontal className="size-5" />
+            )}
+            Továbbiak
+          </button>
+        )}
       </div>
     </nav>
   );
