@@ -1,3 +1,5 @@
+import { http } from "./api/http";
+const mobileAccounts = import.meta.env.MODE === "pwa";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   FiHome,
@@ -67,10 +69,12 @@ export function right(i: number) {
 async function call(op: string, data: object = {}): Promise<Result> {
   let timer: number | undefined;
   try {
-    const request = window.library.request("identity", {
-      op,
-      ...data,
-    }) as Promise<Result>;
+    const request = mobileAccounts
+      ? http<Result>("identity", { op, ...data }, 15000)
+      : (window.library.request("identity", {
+          op,
+          ...data,
+        }) as Promise<Result>);
     if (!["login", "logout", "me", "reset", "emailRecovery"].includes(op))
       return await request;
     return await Promise.race([
@@ -86,7 +90,16 @@ async function call(op: string, data: object = {}): Promise<Result> {
         );
       }),
     ]);
-  } catch {
+  } catch (e) {
+    if (mobileAccounts) {
+      if (e instanceof Error && e.name === "Error") return { error: e.message };
+      if (e instanceof Error && e.name === "TimeoutError")
+        return { error: "A Jetson nem válaszolt 15 másodpercen belül." };
+      return {
+        error:
+          "Nem sikerült kapcsolódni. Ellenőrizd az otthoni Wi-Fi-t, majd frissítsd az oldalt.",
+      };
+    }
     return { error: "A Jetson nem elérhető." };
   } finally {
     window.clearTimeout(timer);
@@ -123,7 +136,7 @@ export function Identity({ children }: { children: ReactNode }) {
     let alive = true;
     async function check() {
       const r =
-        typeof window.library?.request === "function"
+        mobileAccounts || typeof window.library?.request === "function"
           ? await call("me")
           : { local: true };
       if (!alive) return;
@@ -261,7 +274,7 @@ export function Identity({ children }: { children: ReactNode }) {
               <p>
                 {manual
                   ? "Írd be az admintól kapott kódot és az új jelszavadat."
-                  : "A levél gombját ezen a laptopon nyisd meg 15 percen belül. A Home Control maradjon megnyitva."}
+                  : "A levél gombját a párosított laptopon nyisd meg 15 percen belül. A Home Control maradjon megnyitva."}
               </p>
             </div>
             <details className="mt-2 pl-7 text-xs leading-5">

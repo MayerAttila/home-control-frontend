@@ -8,11 +8,13 @@ export async function http<T>(
   timeout = 70000,
 ): Promise<T> {
   const binary = input instanceof ArrayBuffer;
-  if (!navigator.onLine) throw Error("Nincs hálózati kapcsolat.");
+  if (!navigator.onLine && path !== "identity")
+    throw Error("Nincs hálózati kapcsolat.");
   const response = await fetch("/api/v1/" + path, {
     method: input === undefined ? "GET" : "POST",
     credentials: "same-origin",
     mode: "same-origin",
+    referrerPolicy: "same-origin",
     cache: "no-store",
     redirect: "error",
     signal: AbortSignal.timeout(timeout),
@@ -42,6 +44,18 @@ export async function http<T>(
         request_id: id,
       }),
     );
+  if (path === "identity" && !response.ok) {
+    const ref = id && /^[a-f0-9]{24}$/.test(id) ? " · " + id.slice(0, 8) : "";
+    throw Error(
+      (response.status === 403
+        ? "A kiszolgáló elutasította a böngésző kérését. Nyisd meg a címet közvetlenül Safariban."
+        : "A bejelentkezési szolgáltatás hibát jelzett.") +
+        " (" +
+        response.status +
+        ")" +
+        ref,
+    );
+  }
   const data = await response.json();
   if (!response.ok)
     throw Error(data?.error?.message || "A szerver elutasította a kérést.");

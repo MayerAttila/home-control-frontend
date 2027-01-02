@@ -36,10 +36,12 @@ export default defineConfig(({ mode, command }) => ({
   ],
   build: {
     outDir:
-      mode === "desktop"
-        ? "dist-desktop"
-        : mode === "demo"
-          ? "dist-demo"
-          : "dist",
+      mode === "pwa"
+        ? "dist-pwa"
+        : mode === "desktop"
+          ? "dist-desktop"
+          : mode === "demo"
+            ? "dist-demo"
+            : "dist",
   },
 }));

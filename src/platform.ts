@@ -10,7 +10,7 @@ export const capabilities = {
   desktop: native,
   mirrorScreen: native,
   localFolders: native,
-  upload: !preview,
+  upload: !preview && import.meta.env.MODE !== "pwa",
   microphone: !preview && !!navigator.mediaDevices?.getUserMedia,
   nativeNotifications: native,
 };

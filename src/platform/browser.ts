@@ -96,6 +96,13 @@ export const browser: Adapter = {
     const p = input as { id?: string; url?: string; trailer?: boolean };
     switch (action) {
       case "storage":
+        if (import.meta.env.MODE === "pwa")
+          return {
+            ...(await jelly<Reply>("storage", {})),
+            managed: true,
+            readOnly: true,
+          };
+        return uploads.request(action, input);
       case "pick":
       case "pickFolder":
       case "import":

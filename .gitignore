@@ -5,3 +5,5 @@ dist-desktop/
 *.local
 *.log
 dist-demo/
+
+/dist-pwa/

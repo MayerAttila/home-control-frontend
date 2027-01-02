@@ -123,6 +123,16 @@ export default function App() {
                   <span className="rail-label">Home Control</span>
                 </div>
                 <SessionButton />
+                {account() && !capabilities.desktop && (
+                  <button
+                    aria-label="Kijelentkezés a Home Controlból"
+                    className="ml-auto flex items-center gap-2 rounded-xl px-2 text-sm text-slate-300 md:hidden"
+                    onClick={() => signOut()}
+                  >
+                    <FiLogOut className="size-5" />
+                    Kilépés
+                  </button>
+                )}
                 {capabilities.desktop && (
                   <button
                     className="ml-auto md:hidden"
@@ -174,7 +184,10 @@ export default function App() {
               {account() && (
                 <button
                   aria-label="Kijelentkezés a Home Controlból"
-                  className="flex items-center gap-4 overflow-hidden rounded-xl px-3.5 py-3 text-sm text-slate-400 hover:bg-white/5"
+                  className={
+                    (capabilities.desktop ? "flex" : "hidden md:flex") +
+                    " items-center gap-4 overflow-hidden rounded-xl px-3.5 py-3 text-sm text-slate-400 hover:bg-white/5"
+                  }
                   onClick={() => void signOut()}
                 >
                   <FiLogOut className="size-5 shrink-0" />

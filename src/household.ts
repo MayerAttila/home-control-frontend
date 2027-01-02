@@ -1,3 +1,13 @@
+import { http } from "./api/http";
+const mobileAccounts = import.meta.env.MODE === "pwa";
+function settings(input: object) {
+  return mobileAccounts
+    ? http<Awaited<ReturnType<typeof window.library.request>>>(
+        "household",
+        input,
+      )
+    : window.library.request("household", input);
+}
 import { useSyncExternalStore } from "react";
 
 const keys = [
@@ -51,7 +61,7 @@ export function saveHousehold() {
     .then(async () => {
       if (owner !== generation || revision === undefined) return;
       update("Mentés a Jetsonra…");
-      const result = await window.library.request("household", {
+      const result = await settings({
         revision,
         values,
       });
@@ -77,12 +87,12 @@ window.addEventListener("jellyfin-profile", async () => {
   if (revision !== undefined) window.location.reload();
 });
 export async function restoreHousehold() {
-  if (!window.library?.request) return;
+  if (!mobileAccounts && !window.library?.request) return;
   const owner = generation;
   let timer: number | undefined;
   try {
     const remote = await Promise.race([
-      window.library.request("household", {}),
+      settings({}),
       new Promise<never>((_, reject) => {
         timer = window.setTimeout(reject, 5000);
       }),

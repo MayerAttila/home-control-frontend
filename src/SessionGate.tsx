@@ -203,7 +203,8 @@ function Login({
 export function SessionGate({ children }: { children: ReactNode }) {
   const [session, show] = useState<Session | null>(),
     [error, warn] = useState("");
-  const web = !preview && !capabilities.desktop;
+  const web =
+    import.meta.env.MODE !== "pwa" && !preview && !capabilities.desktop;
   async function refresh() {
     const s = await api.current();
     if (!s.id || !s.csrf) throw Error("A webes hozzáférés nincs beállítva.");
